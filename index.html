@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeYield Toronto</title>
+<meta name="claude:search" content="An interactive calculator comparing Toronto condos, townhouses, semi-detached and detached houses as investments over time. Set prices, down payment from the minimum to all cash, mortgage terms and every running cost, then see upfront cash, weekly to yearly costs, rent-vs-buy or rental cash flow, TRREB price history, Monte Carlo ranges and a PDF report. Like a total-cost-of-ownership or rent-vs-buy calculator with editable Ontario and Toronto rules.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111110,#eeeeea);--mut:light-dark(#5f5f5a,#a9a9a3);--con:light-dark(#d8d8d4,#2b2b29);--con2:light-dark(#ececE9,#232321);--line:light-dark(#c4c4bf,#3d3d3a);--y:#ffe600;--bad:light-dark(#c2361a,#ff7a5c);--good:light-dark(#1d6b45,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.con{background:var(--con)}.con2{background:var(--con2)}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;font-weight:600;margin:0 0 10px;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.1;font-weight:600;margin:0 0 6px}
+h3{font-size:18px;margin:0 0 8px;font-weight:600}
+p{margin:0 0 10px;max-width:70ch}
+.mut{color:var(--mut)}.sm{font-size:14px}
+.top{padding-bottom:20px}
+.top .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#find{font-size:clamp(18px,2vw,22px);max-width:62ch;margin-top:6px}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;font-size:15px;padding-top:14px}
+nav a{color:var(--ink)}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+button{min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:transparent;border-radius:0;cursor:pointer;font-weight:600}
+button:hover{background:var(--ink);color:var(--bg)}
+button.on{background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+input[type=number],input[type=text],select{width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--line);background:var(--bg);border-radius:0}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink);margin:0}
+input[type=range]{width:100%;accent-color:var(--ink);min-height:44px}
+label{display:block;font-size:14px;color:var(--mut)}
+label>input,label>select{margin-top:3px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:0 12px;font-weight:500;font-size:15px}
+.hero{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+#ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;padding:18px;background:var(--con)}
+#ctl .w{grid-column:1/-1}
+#ctl h3{grid-column:1/-1;margin:8px 0 0;font-size:15px}
+#ctl h3:first-child{margin-top:0}
+.chartbox{background:var(--bg)}
+svg{display:block;width:100%;overflow:visible}
+svg text{font-family:inherit;font-size:13px}
+#read{min-height:26px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 0}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+#kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:16px}
+.kpi{background:var(--bg);padding:14px}
+.kpi.best{background:var(--y);color:#111}
+.kpi.best .mut{color:#3a3a36}
+.kpi b{display:block;font-size:26px;line-height:1.1;font-weight:700;margin:4px 0}
+.kpi .l{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:18px}
+.card{background:var(--bg);padding:16px;border-top:6px solid var(--c)}
+.card .hd{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.card .hd input{font-weight:600}
+.card .hd button{min-width:44px;padding:0}
+.fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+.fg .w{grid-column:1/-1}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+.warn{font-size:13px;color:var(--bad);margin-top:6px}
+.add{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:16px}
+.add label{width:240px}
+.bars{display:grid;gap:10px;margin-top:16px}
+.br{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) minmax(0,110px);gap:12px;align-items:center}
+.br .t{display:flex;height:30px;background:var(--con2)}
+.br .t span{height:100%}
+.br .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.br{grid-template-columns:minmax(0,1fr) auto}.br .t{grid-column:1/-1;order:3}}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:12px}
+.leg i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:170px}
+thead th{font-weight:600;vertical-align:bottom}
+tr.k td{font-weight:700}
+tr.sep td{border-bottom:2px solid var(--ink)}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stats div b{display:block;font-size:24px;line-height:1.15}
+.tor{display:grid;gap:8px;margin-top:10px}
+.tr{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.tw{position:relative;height:28px;background:var(--con2);overflow:hidden}
+.tw span{position:absolute;top:0;bottom:0}
+.tw em{position:absolute;top:4px;font-style:normal;font-size:13px;white-space:nowrap}
+.tw:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:2px solid var(--ink)}
+.inl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
+.inl label{width:200px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:14px}
+.rules fieldset{min-inline-size:0;border:0;background:var(--bg);padding:14px;margin:0}
+.rules legend{font-weight:600;padding:0;float:left;width:100%;margin-bottom:8px}
+.rules fieldset>*{clear:both}
+.rt{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:6px;clear:both}
+.rt span{font-size:13px;color:var(--mut);align-self:end}
+textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.slist{display:grid;gap:6px;margin:10px 0}
+.slist div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.slist b{flex:1;min-width:120px}
+footer{font-size:14px}
+footer a{color:var(--ink)}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="in">
+  <div class="row">
+   <h1>HomeYield Toronto</h1>
+   <div class="seg"><button id="undo" type="button">Undo</button><button id="reset" type="button">Reset to sample</button><button id="pdf" type="button" hidden>Download PDF report</button></div>
+  </div>
+  <p id="find">Comparing homes…</p>
+  <nav class="scroll" aria-label="Sections"><a href="#homes">Homes</a><a href="#upfront">Upfront cash</a><a href="#funding">Funding</a><a href="#recurring">Ongoing costs</a><a href="#horizon">After the horizon</a><a href="#investor">Rental view</a><a href="#qualify">Qualifying</a><a href="#risk">Growth risk</a><a href="#history">Price history</a><a href="#schedule">Mortgage schedule</a><a href="#rules">Rules and scenarios</a></nav>
+ </div>
+</header>
+
+<section class="band" style="padding-top:8px">
+ <div class="in hero">
+  <aside id="ctl" aria-label="Main assumptions">
+   <h3>I'm buying to</h3>
+   <div class="seg w" id="mode"><button type="button" data-inv="0">Live in it</button><button type="button" data-inv="1">Rent it out</button></div>
+   <div class="w" id="invbox" hidden><div class="fg">
+    <label>Vacancy %<input type="number" id="g-vac" data-k="g.vac" step="0.5" min="0"></label>
+    <label>Property manager % of rent<input type="number" id="g-mgmt" data-k="g.mgmt" step="0.5" min="0"></label>
+    <label class="w">Your marginal tax rate %<input type="number" id="g-mtr" data-k="g.mtr" step="0.1"></label>
+    <label class="ck w"><input type="checkbox" id="g-tenantUtil" data-k="g.tenantUtil"> Tenant pays utilities</label></div></div>
+   <h3>Down payment</h3>
+   <label class="w">Down payment <b id="dpl"></b><input type="range" id="g-dp" data-k="g.dp" min="0" max="100" step="1"></label>
+   <div class="seg w" id="dpp"></div>
+   <h3>Mortgage</h3>
+   <label>Rate, first term %<input type="number" id="g-rate" data-k="g.rate" step="0.01"></label>
+   <label>Term, years<input type="number" id="g-term" data-k="g.term" min="1" max="10" step="1"></label>
+   <label>Rate at renewal %<input type="number" id="g-renew" data-k="g.renew" step="0.05"></label>
+   <label>Type<select id="g-type" data-k="g.type"><option value="fixed">Fixed</option><option value="var">Variable</option></select></label>
+   <label>Amortization<select id="g-amort" data-k="g.amort"><option value="25">25 years</option><option value="30">30 years</option></select></label>
+   <label>Payments<select id="g-freq" data-k="g.freq"></select></label>
+   <label class="w">Extra prepayment per year $<input type="number" id="g-prepay" data-k="g.prepay" step="1000" min="0"></label>
+   <h3>Buyer and horizon</h3>
+   <label>Years you hold<input type="number" id="g-H" data-k="g.H" min="1" max="30" step="1"></label>
+   <label>Growth scenario<select id="g-scen" data-k="g.scen"><option value="bear">Bear</option><option value="base">Base</option><option value="bull">Bull</option></select></label>
+   <label class="ck w"><input type="checkbox" id="g-ftb" data-k="g.ftb"> First-time buyer</label>
+   <label class="ck w"><input type="checkbox" id="g-toronto" data-k="g.toronto"> Inside City of Toronto (pays municipal LTT)</label>
+   <h3>Economy</h3>
+   <label>Inflation %<input type="number" id="g-inf" data-k="g.inf" step="0.1"></label>
+   <label>Investment return %<input type="number" id="g-ra" data-k="g.ra" step="0.1"></label>
+   <label>Property tax growth %<input type="number" id="g-taxG" data-k="g.taxG" step="0.1"></label>
+   <label>Condo fee growth %<input type="number" id="g-feeG" data-k="g.feeG" step="0.1"></label>
+   <label>Rent growth %<input type="number" id="g-rentG" data-k="g.rentG" step="0.1"></label>
+   <label>Sale commission %<input type="number" id="g-comm" data-k="g.comm" step="0.1"></label>
+  </aside>
+  <div>
+   <div class="seg" id="metric" role="group" aria-label="Chart measure"></div>
+   <p class="sm mut" id="mdesc" style="margin:10px 0 4px"></p>
+   <div class="chartbox"><svg id="chart" role="img" aria-label="Line chart comparing homes over time"></svg></div>
+   <div id="read"></div>
+   <div id="kpis"></div>
+   <p class="note">Sample homes: prices are TRREB's November 2026 City of Toronto benchmarks (the freehold townhouse is an estimate); fees and rents are estimates. Growth comes from TRREB history; it is not a forecast. Replace them with the listings you are looking at.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band con" id="homes">
+ <div class="in">
+  <h2>Homes you're comparing</h2>
+  <p class="mut">Every field is editable. Fees, utilities and insurance are per month; tax and the special-assessment reserve are per year. Growth is the yearly price change in the bear, base and bull cases.</p>
+  <div class="cards" id="cards"></div>
+  <div class="add">
+   <label>Add a home type<select id="addt"></select></label>
+   <button type="button" id="addb">Add home</button>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="upfront">
+ <div class="in">
+  <h2 id="uph">Cash needed on closing day</h2>
+  <p class="mut">Down payment, Ontario and Toronto land transfer tax after first-time rebates, 8% Ontario sales tax on the CMHC premium (due in cash), and closing costs.</p>
+  <div class="leg" id="upleg"></div>
+  <div class="bars" id="upbars"></div>
+  <details style="margin-top:18px"><summary>Closing cost assumptions</summary>
+   <div class="inl">
+    <label>Legal fees $<input type="number" id="g-legal" data-k="g.legal" step="100"></label>
+    <label>Title insurance $<input type="number" id="g-title" data-k="g.title" step="50"></label>
+    <label>Home inspection $<input type="number" id="g-insp" data-k="g.insp" step="50"></label>
+    <label>Condo status certificate $<input type="number" id="g-status" data-k="g.status" step="10"></label>
+    <label>Appraisal $<input type="number" id="g-appr" data-k="g.appr" step="50"></label>
+    <label>Moving and setup $<input type="number" id="g-move" data-k="g.move" step="100"></label>
+   </div>
+   <label class="ck"><input type="checkbox" id="g-hstRel" data-k="g.hstRel"> Include Ontario's 2026 temporary HST relief for all buyers of new homes (agreements April 2026 to March 2027, pending federal legislation)</label>
+   <p class="note">New-build prices are treated as HST-included, net of the standard Ontario new-home rebate. First-time buyers of a new home get back the 5% federal and 8% Ontario HST on homes up to $1M, phasing out at $1.5M; the app subtracts this from cash to close.</p>
+  </details>
+ </div>
+</section>
+
+<section class="band con2" id="funding">
+ <div class="in">
+  <h2 id="fh">Where the down payment comes from</h2>
+  <p class="mut">Sources are used in this order: gift, FHSA (tax-free, never repaid), RRSP Home Buyers' Plan (repaid over 15 years), then savings. FHSA and the Home Buyers' Plan are only for first-time buyers who will live in the home.</p>
+  <div class="inl">
+   <label>Buyers<select id="g-buyers" data-k="g.buyers"><option value="1">1 person</option><option value="2">2 people</option></select></label>
+   <label>FHSA balances $<input type="number" id="g-fhsa" data-k="g.fhsa" step="1000" min="0"></label>
+   <label>RRSP Home Buyers' Plan $<input type="number" id="g-hbp" data-k="g.hbp" step="1000" min="0"></label>
+   <label>Gift from family $<input type="number" id="g-gift" data-k="g.gift" step="1000" min="0"></label>
+   <label>Other savings $<input type="number" id="g-sav" data-k="g.sav" step="1000" min="0"></label>
+  </div>
+  <p class="warn" id="fwarn"></p>
+  <div class="leg" id="fleg"></div>
+  <div class="bars" id="fbars"></div>
+  <div class="scroll" style="margin-top:20px"><table id="ftab"></table></div>
+ </div>
+</section>
+
+<section class="band" id="recurring">
+ <div class="in">
+  <h2>Ongoing cost in year one</h2>
+  <div class="seg" id="per" role="group" aria-label="Period"></div>
+  <div class="leg" id="recleg"></div>
+  <div class="bars" id="recbars"></div>
+  <div class="scroll" style="margin-top:20px"><table id="rectab"></table></div>
+ </div>
+</section>
+
+<section class="band con2" id="horizon">
+ <div class="in">
+  <h2 id="hzh">After the holding period</h2>
+  <p class="mut">Rent-vs-buy assumes the renter invests the same upfront cash, and whichever side spends less each year invests the difference at the investment return. Utilities are left out of that comparison because a renter pays them too. Selling costs include commission plus HST and legal fees, and a mortgage break penalty if you sell mid-term.</p>
+  <div class="inl"><label>Legal fees on sale $<input type="number" id="g-saleLegal" data-k="g.saleLegal" step="100"></label></div>
+  <div class="scroll"><table id="hztab"></table></div>
+ </div>
+</section>
+
+<section class="band" id="investor" hidden>
+ <div class="in">
+  <h2 id="ivh">As a rental</h2>
+  <p class="mut">Rent after vacancy minus operating costs gives net operating income (NOI). Cash flow subtracts mortgage payments; tax is charged on NOI minus mortgage interest at your marginal rate (a loss reduces tax on other income). At sale, half the capital gain is taxed. Units first occupied before November 15, 2018 are rent-controlled: rent for a sitting tenant rises at inflation, capped at 2.5% (2026 guideline 2.1%, 2027 guideline 1.9%).</p>
+  <h3>Monthly cash flow after tax, year one</h3>
+  <div class="tor" id="cfbars"></div>
+  <div class="scroll" style="margin-top:20px"><table id="ivtab"></table></div>
+ </div>
+</section>
+
+<section class="band con" id="qualify">
+ <div class="in">
+  <h2>Can you qualify?</h2>
+  <p class="mut">Federal stress test: qualify at the higher of your rate plus the buffer, or the floor rate. GDS covers housing costs (payment, property tax, heating, half the condo fee); TDS adds your other debts.</p>
+  <div class="inl">
+   <label>Household gross income $<input type="number" id="g-inc" data-k="g.inc" step="5000"></label>
+   <label>Other debt payments $/mo<input type="number" id="g-debts" data-k="g.debts" step="50"></label>
+   <label>Heating estimate $/mo<input type="number" id="g-heat" data-k="g.heat" step="10"></label>
+  </div>
+  <div class="scroll"><table id="qtab"></table></div>
+ </div>
+</section>
+
+<section class="band" id="risk">
+ <div class="in">
+  <h2>How wide is the range of outcomes?</h2>
+  <p class="mut">1,000 simulated futures: each year's price change is drawn around the scenario's growth rate with the home's volatility, and each renewal rate is drawn around your renewal rate. The bands show the middle 50% and 80% of outcomes.</p>
+  <div class="inl">
+   <label>Home<select id="focus"></select></label>
+   <label>Renewal rate spread, points<input type="number" id="g-rateSd" data-k="g.rateSd" step="0.25" min="0"></label>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Net worth if sold, owner vs renter</h3>
+    <svg id="fan" role="img" aria-label="Fan chart of simulated net worth"></svg>
+    <div class="stats" id="mcs"></div>
+   </div>
+   <div>
+    <h3>What moves the result most</h3>
+    <p class="sm mut">Change in the buy-vs-rent advantage at the end of the holding period when one input moves, the rest held fixed.</p>
+    <div class="tor" id="tor"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band con2" id="history">
+ <div class="in">
+  <h2 id="hh">TRREB price history</h2>
+  <p class="mut">Yearly change in TRREB's MLS® Home Price Index benchmark, December to December (2026 is November to November). "Townhouse" covers condo and freehold townhouses.</p>
+  <div class="seg" id="area" role="group" aria-label="Area"><button type="button" data-area="city">City of Toronto</button><button type="button" data-area="all">All TRREB areas</button></div>
+  <svg id="hchart" role="img" aria-label="Line chart of benchmark price index by home type since 2014" style="margin-top:14px"></svg>
+  <div class="scroll" style="margin-top:18px"><table id="htab"></table></div>
+  <div class="inl"><button type="button" id="happly">Set every home's growth from this history</button></div>
+  <p class="note">Sets bear to the last 5 years' yearly rate (a repeat of the 2022–2026 decline), base to the last 10 years, bull to the last 12, and volatility to the standard deviation of the yearly changes, matching each home to its TRREB type. Past growth does not predict future growth.</p>
+  <details style="margin-top:12px"><summary>Yearly changes</summary><div class="scroll"><table id="hyears"></table></div></details>
+ </div>
+</section>
+
+<section class="band" id="schedule">
+ <div class="in">
+  <h2 id="sch">Mortgage schedule</h2>
+  <div class="scroll"><table id="stab"></table></div>
+ </div>
+</section>
+
+<section class="band con" id="rules">
+ <div class="in">
+  <h2>Rules and scenarios</h2>
+  <p class="mut">Tax brackets, rebates and insurance rules change often, so they are editable here. Values below are the rules in force in December 2026.</p>
+  <div class="rules" id="rulebox"></div>
+  <div class="rules">
+   <fieldset>
+    <legend>Saved scenarios</legend>
+    <div class="inl" style="margin:0"><label style="flex:1">Name<input type="text" id="sname" placeholder="e.g. 10% down, 2027"></label><button type="button" id="ssave">Save</button></div>
+    <div class="slist" id="slist"></div>
+   </fieldset>
+   <fieldset>
+    <legend>Export and import</legend>
+    <div class="seg"><button type="button" id="cpcsv">Copy comparison table</button><button type="button" id="cpjson">Copy scenario as text</button></div>
+    <label style="margin-top:12px">Paste a scenario to load<textarea id="imp" spellcheck="false"></textarea></label>
+    <button type="button" id="impb" style="margin-top:8px">Load pasted scenario</button>
+   </fieldset>
+  </div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="in">
+  <p>This is a planning tool, not financial advice. Rules used: minimum down payment of 5% on the first $500,000 and 10% on the rest up to $1.5M, 20% at $1.5M or more; CMHC premiums by loan-to-value, with a 0.20-point surcharge for 30-year insured amortization (first-time buyers or new builds only); Ontario and Toronto land transfer tax with first-time rebates of up to $4,000 and $4,475; Toronto's higher municipal rates above $3M from April 1, 2026; stress test at the higher of rate + 2 points or 5.25%.</p>
+  <p class="mut">Sources: <a href="https://www.toronto.ca/services-payments/property-taxes-utilities/municipal-land-transfer-tax-mltt/municipal-land-transfer-tax-mltt-rates-and-fees">City of Toronto MLTT rates</a>, <a href="https://www.cmhc-schl.gc.ca/homestart">CMHC</a>, <a href="https://trreb.ca/buying-selling-intelligence/government-programs-draft/home-buyers/land-transfer-tax-rebates-provincial-and-toronto/">TRREB land transfer tax rebates</a>, <a href="https://www.toronto.ca/services-payments/property-taxes-utilities/property-tax/property-tax-rates-and-fees/">Toronto property tax rates</a>, <a href="https://trreb.ca/market-data/market-watch/">TRREB MLS® HPI tables</a>, <a href="https://budget.ontario.ca/2026/hst.html">Ontario HST relief</a>, <a href="https://www.pwc.com/ca/en/services/tax/publications/tax-insights/gst-relief-first-time-home-buyers-2025.html">federal first-time buyer GST rebate</a>, <a href="https://www.ontario.ca/page/residential-rent-increases">Ontario rent increase guideline</a>. Sample prices start from TRREB's November 2026 City of Toronto benchmarks; property taxes are estimated from 2016-level assessments at about 0.766%.</p>
+ </div>
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const KEY='tohc.v1', SKEY='tohc.scen.v1';
+const FREQ={m:{n:12,l:'Monthly',s:'month'},sm:{n:24,l:'Semi-monthly',s:'half-month'},bw:{n:26,l:'Bi-weekly',s:'2 weeks'},abw:{n:26,acc:2,l:'Accelerated bi-weekly',s:'2 weeks'},w:{n:52,l:'Weekly',s:'week'},aw:{n:52,acc:4,l:'Accelerated weekly',s:'week'}};
+const COLORS=['light-dark(#111110,#f2f2ee)','light-dark(#d23b16,#ff7350)','light-dark(#2457c5,#79a2ff)','light-dark(#c08f00,#ffd23f)','light-dark(#7a7a74,#b3b3ad)','light-dark(#1f7f7a,#5fd0c8)','light-dark(#8b3fa8,#d19bf0)'];
+const HIST={yrs:[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026],
+ city:{comp:[7.66,17.55,11.67,6.41,7.37,4.78,23.23,-6.93,0.22,0.41,-4.33,-3.78],det:[10.05,20.22,1.77,1.13,5.44,9.82,24.88,-11.23,2.31,0.41,-5.43,-4.35],semi:[8.59,18.08,4.26,3.93,6.09,8.30,21.42,-9.37,1.59,3.63,-4.70,-5.11],town:[9.02,19.41,13.43,6.78,3.27,10.40,18.44,-2.48,1.86,-1.10,-6.78,-6.48],apt:[4.30,14.76,23.34,10.21,9.07,0.76,23.52,-0.08,-1.46,-3.54,-6.87,-6.51]},
+ all:{comp:[10.01,21.05,7.19,2.98,7.26,11.05,31.10,-8.90,-0.41,0.15,-6.30,-4.36],det:[11.57,23.25,2.33,0.16,5.86,15.00,34.26,-11.26,0.55,0.92,-6.13,-4.37],semi:[11.02,22.13,2.81,1.85,6.71,14.18,34.13,-10.23,0.64,1.65,-6.27,-4.57],town:[10.62,20.38,10.96,3.97,7.71,13.19,27.52,-5.92,1.25,-1.28,-8.25,-5.22],apt:[4.70,15.24,21.83,8.96,9.48,2.36,24.28,0.08,-1.25,-3.68,-8.19,-7.06]},
+ bm:{city:{comp:926200,det:1457500,semi:1123000,town:707000,apt:545400},all:{comp:919000,det:1198700,semi:914200,town:665100,apt:524100}},
+ peak:{city:{comp:1308300,det:1855700,semi:1437500,town:935300,apt:776700},all:{comp:1340000,det:1692100,semi:1323900,town:931700,apt:769600}}};
+const HN={comp:'All types (composite)',det:'Detached',semi:'Semi-detached',town:'Townhouse',apt:'Condo apartment'};
+const cagr=a=>{let p=1;a.forEach(x=>p*=1+x/100);return (p**(1/a.length)-1)*100};
+const sdev=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))};
+const r1=x=>Math.round(x*10)/10;
+function hstat(area,k){const a=HIST[area][k];return{c12:cagr(a),c10:cagr(a.slice(2)),c5:cagr(a.slice(7)),sd:sdev(a),pk:(HIST.bm[area][k]/HIST.peak[area][k]-1)*100,bm:HIST.bm[area][k]}}
+const hg=(k,area='city')=>{const t=hstat(area,k);return{g:{bear:r1(t.c5),base:r1(t.c10),bull:r1(t.c12)},vol:r1(t.sd)}};
+const TYPES={
+ condo:{type:'Condo apartment',name:'Condo apartment',hk:'apt',price:545000,sqft:650,fee:560,tax:2650,ins:35,util:90,other:0,maint:0.3,sa:600,rent:2500,condo:true,newBuild:false,rc:true,otherUp:1500},
+ ctown:{type:'Condo townhouse',name:'Condo townhouse',hk:'town',price:707000,sqft:1150,fee:740,tax:3450,ins:45,util:220,other:0,maint:0.5,sa:800,rent:3300,condo:true,newBuild:false,rc:true,otherUp:2000},
+ ftown:{type:'Freehold townhouse',name:'Freehold townhouse',hk:'town',price:950000,sqft:1500,fee:0,tax:4600,ins:120,util:330,other:60,maint:1.0,sa:0,rent:3800,condo:false,newBuild:false,rc:true,otherUp:3000},
+ semi:{type:'Semi-detached',name:'Semi-detached',hk:'semi',price:1123000,sqft:1600,fee:0,tax:5200,ins:140,util:360,other:70,maint:1.2,sa:0,rent:4000,condo:false,newBuild:false,rc:true,otherUp:4000},
+ det:{type:'Detached',name:'Detached',hk:'det',price:1457500,sqft:2200,fee:0,tax:6600,ins:170,util:420,other:90,maint:1.3,sa:0,rent:4800,condo:false,newBuild:false,rc:true,otherUp:5000},
+ stack:{type:'Stacked townhouse',name:'Stacked townhouse',hk:'town',price:650000,sqft:1050,fee:420,tax:3200,ins:45,util:200,other:0,maint:0.5,sa:600,rent:3000,condo:true,newBuild:false,rc:true,otherUp:2000},
+ precon:{type:'Pre-construction condo',name:'Pre-construction condo',hk:'apt',price:720000,sqft:700,fee:620,tax:2900,ins:35,util:95,other:0,maint:0.2,sa:300,rent:2700,condo:true,newBuild:true,rc:false,otherUp:9000},
+ duplex:{type:'Duplex',name:'Duplex',hk:'det',price:1500000,sqft:2400,fee:0,tax:7000,ins:200,util:450,other:90,maint:1.4,sa:0,rent:5600,condo:false,newBuild:false,rc:true,otherUp:5000}
+};
+Object.values(TYPES).forEach(t=>Object.assign(t,hg(t.hk)));
+const RULES={on:[[0,.5],[55000,1],[250000,1.5],[400000,2],[2000000,2.5]],to:[[0,.5],[55000,1],[250000,1.5],[400000,2],[2000000,2.5],[3000000,4.4],[4000000,5.45],[5000000,6.5],[10000000,7.55],[20000000,8.6]],onReb:4000,toReb:4475,cmhc:[[65,.6],[75,1.7],[80,2.4],[85,2.8],[90,3.1],[95,4]],sur:.2,pst:8,hst:13,dp1:5,dpLim:500000,dp2:10,cap:1500000,dp3:20,qFloor:5.25,qBuf:2,gds:39,tds:44,invDp:20,cgInc:50,guideCap:2.5,rentAdd:50,fhsaMax:40000,hbpMax:60000,fedFTB:5,onFTB:8,onStd:24000,phLo:1000000,phHi:1500000,relAll:13,relCap:130000,relHi:1850000};
+const G={H:10,dp:20,rate:4.29,type:'fixed',term:5,renew:4.5,amort:'25',freq:'m',prepay:0,ftb:true,toronto:true,scen:'base',inf:2.5,ra:6,taxG:3,feeG:4,rentG:3,comm:4,saleLegal:1500,inc:220000,debts:600,heat:100,legal:2500,title:350,insp:600,status:150,appr:0,move:2500,rateSd:1,inv:false,vac:3,mgmt:0,tenantUtil:true,mtr:43.4,hstRel:false,buyers:'2',fhsa:80000,hbp:60000,gift:25000,sav:120000};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const sample=()=>({g:clone(G),homes:['condo','ctown','ftown','semi','det'].map(k=>clone(TYPES[k])),rules:clone(RULES),ui:{metric:'net',per:'m',focus:3,area:'city'}});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.g||!Array.isArray(S.homes))S=sample();
+S.g={...G,...S.g};S.rules={...clone(RULES),...S.rules};S.ui={metric:'net',per:'m',focus:0,area:'city',...S.ui};S.homes.forEach(h=>{if(h.rc==null)h.rc=!h.newBuild});
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=v=>(v<0?'−':'')+'$'+Math.round(Math.abs(v)).toLocaleString('en-CA');
+const mk=v=>{const a=Math.abs(v),s=v<0?'−':'';return a>=1e6?s+'$'+(a/1e6).toFixed(a>=1e7?1:2)+'M':a>=1e3?s+'$'+Math.round(a/1e3)+'K':s+'$'+Math.round(a)};
+const pct=(v,d=1)=>(isFinite(v)?v.toFixed(d):'—')+'%';
+const sgn=v=>v>=0?'pos':'neg';
+const col=i=>COLORS[i%COLORS.length];
+
+/* ---------- engine ---------- */
+function bracketTax(p,br){let t=0;for(let i=0;i<br.length;i++){const lo=+br[i][0],hi=i+1<br.length?+br[i+1][0]:Infinity;if(p>lo)t+=(Math.min(p,hi)-lo)*br[i][1]/100}return t}
+function minDP(P,r){if(P>=r.cap)return P*r.dp3/100;if(P<=r.dpLim)return P*r.dp1/100;return r.dpLim*r.dp1/100+(P-r.dpLim)*r.dp2/100}
+const per=(rate,n,type)=>type==='var'?(1+rate/1200)**(12/n)-1:(1+rate/200)**(2/n)-1;
+const pmt=(i,N,pv)=>i===0?pv/N:pv*i/(1-(1+i)**-N);
+function mortPay(bal,rate,yrs,g){const f=FREQ[g.freq];yrs=Math.max(yrs,1);if(f.acc)return pmt(per(rate,12,g.type),12*yrs,bal)/f.acc;return pmt(per(rate,f.n,g.type),f.n*yrs,bal)}
+
+const phase=(b,lo,hi)=>b<=lo?1:b>=hi?0:(hi-b)/(hi-lo);
+function hstRelief(h,g,r){
+ if(!h.newBuild||g.inv)return 0;const b=(+h.price||0)/1.13;let f=0,a=0;
+ if(g.ftb){const ph=phase(b,+r.phLo,+r.phHi);f=b*r.fedFTB/100*ph+Math.max(0,b*r.onFTB/100*ph-r.onStd)}
+ if(g.hstRel)a=Math.max(0,Math.min(+r.relCap,b*r.relAll/100*phase(b,+r.phLo,+r.relHi))-r.onStd);
+ return Math.max(f,a)}
+function sim(h,g,r,o={}){
+ const H=Math.max(1,Math.min(30,Math.round(+g.H||1))),P=+h.price||0,f=FREQ[g.freq]||FREQ.m,term=Math.max(1,Math.round(+g.term||5));
+ const inv=!!g.inv,ftb=!!g.ftb&&!inv,warn=[];
+ const minD=inv?P*r.invDp/100:minDP(P,r);
+ let dp=Math.min(P,Math.max(minD,P*g.dp/100));
+ const base=P-dp, ltv=P?base/P*100:0, insured=!inv&&ltv>80.0001;
+ let A=+g.amort;
+ if(insured&&A>25&&!(ftb||h.newBuild)){A=25;warn.push('30-year insured mortgages are only for first-time buyers or new builds, so 25 years is used.')}
+ if(!inv&&P>=r.cap&&g.dp<r.dp3)warn.push('At $'+(r.cap/1e6)+'M or more the minimum is '+r.dp3+'% down.');
+ if(inv&&g.dp<r.invDp)warn.push('Rental purchases need at least '+r.invDp+'% down (no CMHC insurance), so '+r.invDp+'% is used.');
+ let prem=0,premRate=0;
+ if(insured){const t=r.cmhc.find(x=>ltv<=+x[0]+1e-9);premRate=t?+t[1]:+r.cmhc[r.cmhc.length-1][1];if(A>25)premRate+=+r.sur;prem=base*premRate/100}
+ const pst=prem*r.pst/100, loan=base+prem;
+ const onT=bracketTax(P,r.on), onR=ftb?Math.min(onT,+r.onReb):0;
+ const toT=g.toronto?bracketTax(P,r.to):0, toR=g.toronto&&ftb?Math.min(toT,+r.toReb):0;
+ const closing=+g.legal+ +g.title+ +g.insp+(h.condo?+g.status:0)+ +g.appr+ +g.move+(+h.otherUp||0);
+ const reb=hstRelief(h,g,r);
+ const ltt=onT-onR+toT-toR, upfront=dp+ltt+pst+closing-reb;
+ const acb=P+ltt+ +g.legal+ +g.title-reb;
+ const sell=v=>v*g.comm/100*(1+r.hst/100)+ +g.saleLegal;
+ const cgtax=(v,sc)=>inv?Math.max(0,v-sc-acb)*r.cgInc/100*g.mtr/100:0;
+ const inf=g.inf/100, ra=g.ra/100, rgI=h.rc?Math.min(+g.rentG,+g.inf,+r.guideCap):+g.rentG;
+ let bal=loan,v=P,pay=0,rate=+g.rate,i=0,O=0,R=upfront,cum=upfront,unrec=ltt+pst+closing+prem-reb,firstPay=0;
+ const n0=P-loan-sell(P)-cgtax(P,sell(P));
+ const rows=[{y:0,v:P,bal:loan,net:n0,renter:upfront,adv:n0-upfront,cum:upfront,eq:P-loan,unrec}];
+ for(let y=1;y<=H;y++){
+  if((y-1)%term===0){
+   const k=(y-1)/term;rate=y===1?+g.rate:(o.renew&&o.renew[k-1]!=null?o.renew[k-1]:+g.renew);
+   i=per(rate,f.n,g.type);
+   pay=bal>0?mortPay(bal,rate,A-(y-1),g):0;if(y===1)firstPay=pay;
+  }
+  let I=0,Pr=0;
+  for(let k=0;k<f.n&&bal>0.005;k++){const int=bal*i,pr=Math.min(pay-int,bal);I+=int;Pr+=pr;bal-=pr}
+  const pre=Math.min(+g.prepay||0,bal);bal-=pre;
+  const gy=o.gpath?o.gpath[y-1]:(+h.g[g.scen]||0)/100;
+  const vs=v;v=v*(1+gy);
+  const e=y-1,tax=h.tax*(1+g.taxG/100)**e,fee=h.fee*12*(1+g.feeG/100)**e,ins=h.ins*12*(1+inf)**e,util=(+h.util+ +h.other)*12*(1+inf)**e,maint=h.maint/100*vs,sa=h.sa*(1+inf)**e;
+  const mort=I+Pr,rent=h.rent*12*(1+(inv?rgI:+g.rentG)/100)**e;
+  let out=mort+pre+tax+fee+ins+util+maint+sa,diff,x={};
+  if(inv){
+   const eff=rent*(1-g.vac/100),mg=eff*g.mgmt/100,lu=g.tenantUtil?0:util,opex=tax+fee+ins+maint+sa+mg+lu,noi=eff-opex,cfp=noi-mort-pre,rtax=(noi-I)*g.mtr/100,cf=cfp-rtax;
+   out=mort+pre+opex;diff=-cf;cum+=-cf;x={eff,mg,lu,opex,noi,cfp,rtax,cf};
+  }else{diff=out-util-rent;cum+=out}
+  R=R*(1+ra)+Math.max(diff,0)*Math.sqrt(1+ra);O=O*(1+ra)+Math.max(-diff,0)*Math.sqrt(1+ra);
+  unrec+=I+tax+fee+ins+util+maint+sa;
+  let pen=0;
+  if(bal>0&&y%term!==0){const rem=term-y%term,q=bal*rate/400,ird=bal*Math.max(0,rate-g.renew)/100*rem;pen=g.type==='var'?q:Math.max(q,ird)}
+  const sc=sell(v),cgt=cgtax(v,sc),net=v-bal-sc-pen-cgt+O;
+  rows.push({y,v,bal,I,Pr,pre,mort,tax,fee,ins,util,maint,sa,out,rent,diff,cum,unrec,eq:v-bal,sc,pen,cgt,O,net,renter:R,adv:net-R,rate,...x});
+ }
+ const L=rows[H],proceeds=L.v-L.bal-L.sc-L.pen-L.cgt;
+ const flows=[-upfront,...rows.slice(1).map(x=>-x.diff)];flows[H]+=proceeds;
+ const be=rows.findIndex(x=>x.y>0&&x.adv>=0);
+ return {h,P,dp,dpPct:P?dp/P*100:0,minD,ltv,insured,prem,premRate,pst,loan,onT,onR,toT,toR,ltt,closing,reb,upfront,firstPay,A,rows,H,proceeds,irr:irr(flows),be,warn,L,inv};
+}
+function irr(f){const npv=r=>f.reduce((s,c,t)=>s+c/(1+r)**t,0);let lo=-.99,hi=1,a=npv(lo),b=npv(hi);if(a*b>0)return NaN;for(let k=0;k<80;k++){const m=(lo+hi)/2,c=npv(m);if(a*c<=0){hi=m;b=c}else{lo=m;a=c}}return (lo+hi)/2*100}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mc(h,g,r){
+ const rnd=rng(20261213),gs=()=>{let u=0,v=0;while(!u)u=rnd();while(!v)v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+ const N=1000,H=Math.max(1,Math.round(g.H)),mu=(+h.g[g.scen]||0)/100,sd=(+h.vol||0)/100,nr=Math.ceil(H/Math.max(1,g.term));
+ const net=[],ren=[],fin=[];
+ for(let n=0;n<N;n++){
+  const gpath=Array.from({length:H},()=>mu+sd*gs()),renew=Array.from({length:nr},()=>Math.max(.5,g.renew+g.rateSd*gs()));
+  const s=sim(h,g,r,{gpath,renew});net.push(s.rows.map(x=>x.net));ren.push(s.rows.map(x=>x.renter));fin.push(s);
+ }
+ const q=(arr,p)=>{const a=[...arr].sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.floor(p*a.length))]};
+ const band=(m,p)=>Array.from({length:H+1},(_,y)=>q(m.map(x=>x[y]),p));
+ return {p10:band(net,.1),p25:band(net,.25),p50:band(net,.5),p75:band(net,.75),p90:band(net,.9),r50:band(ren,.5),
+  beat:fin.filter(s=>s.L.adv>0).length/N,below:fin.filter(s=>s.L.v<s.P).length/N,loss:fin.filter(s=>s.proceeds<s.upfront).length/N};
+}
+
+/* ---------- state + history ---------- */
+let hist=[],htimer,last=JSON.stringify(S);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function changed(){clearTimeout(htimer);const prev=last;htimer=setTimeout(()=>{hist.push(prev);if(hist.length>60)hist.shift();last=JSON.stringify(S)},500);save()}
+function getPath(p){return p.split('.').reduce((o,k)=>o==null?o:o[k==='h'?'homes':k==='r'?'rules':k],S)}
+function setPath(p,v){const ks=p.split('.').map(k=>k==='h'?'homes':k==='r'?'rules':k);let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks.at(-1)]=v}
+function sync(root=document){root.querySelectorAll('[data-k]').forEach(el=>{const v=getPath(el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else if(document.activeElement!==el)el.value=v??''})}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)}
+
+/* ---------- static UI ---------- */
+$('g-freq').innerHTML=Object.entries(FREQ).map(([k,f])=>`<option value="${k}">${f.l}</option>`).join('');
+$('dpp').innerHTML=[[0,'Minimum'],[10,'10%'],[20,'20%'],[35,'35%'],[50,'50%'],[100,'All cash']].map(([v,l])=>`<button type="button" data-dp="${v}">${l}</button>`).join('');
+const METRICS={net:['Net worth if sold','What you would walk away with if you sold that year, after selling costs and any mortgage penalty, plus savings from years owning was cheaper than renting.'],adv:['Buy vs rent','Owner net worth minus the net worth of a renter who invested the same cash. Above zero, buying is ahead.'],eq:['Home equity','Home value minus mortgage balance, before selling costs.'],v:['Home value','Price grown at the chosen scenario rate.'],cum:['Cash spent','Upfront cash plus every payment and running cost to date.']};
+$('metric').innerHTML=Object.entries(METRICS).map(([k,m])=>`<button type="button" data-m="${k}">${m[0]}</button>`).join('');
+const PERS={w:['Weekly',52],bw:['Bi-weekly',26],m:['Monthly',12],y:['Yearly',1]};
+$('per').innerHTML=Object.entries(PERS).map(([k,p])=>`<button type="button" data-per="${k}">${p[0]}</button>`).join('');
+$('addt').innerHTML=Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t.type}</option>`).join('');
+
+function renderCards(){
+ const F=(i,k,l,step,cls='')=>`<label class="${cls}">${l}<input type="number" data-k="h.${i}.${k}" id="h${i}-${k.replace('.','-')}" step="${step}"></label>`;
+ $('cards').innerHTML=S.homes.map((h,i)=>`<article class="card" style="--c:${col(i)}">
+  <div class="hd"><input type="text" aria-label="Home name" data-k="h.${i}.name" id="h${i}-name"><button type="button" data-del="${i}" aria-label="Remove ${esc(h.name)}" title="Remove">✕</button></div>
+  <div class="fg">
+   ${F(i,'price','Price $',5000,'w')}
+   ${F(i,'sqft','Size, sq ft',10)}${F(i,'fee','Condo fee $/mo',10)}
+   ${F(i,'tax','Property tax $/yr',100)}${F(i,'ins','Insurance $/mo',5)}
+   ${F(i,'util','Utilities $/mo',10)}${F(i,'other','Parking, snow, lawn $/mo',10)}
+   ${F(i,'maint','Maintenance % of value/yr',0.1)}${F(i,'sa','Special assessment reserve $/yr',100)}
+   ${F(i,'rent','Rent for similar home $/mo',50)}${F(i,'otherUp','Repairs, furnishing $ upfront',500)}
+   <div class="w"><label>Growth per year %: bear, base, bull</label><div class="g3">
+    <input type="number" step="0.1" data-k="h.${i}.g.bear" id="h${i}-gb" aria-label="Bear growth">
+    <input type="number" step="0.1" data-k="h.${i}.g.base" id="h${i}-gm" aria-label="Base growth">
+    <input type="number" step="0.1" data-k="h.${i}.g.bull" id="h${i}-gu" aria-label="Bull growth"></div></div>
+   ${F(i,'vol','Price volatility %',0.5)}
+   <div><label class="ck"><input type="checkbox" data-k="h.${i}.condo" id="h${i}-condo"> Condo</label><label class="ck"><input type="checkbox" data-k="h.${i}.newBuild" id="h${i}-nb"> New build</label><label class="ck"><input type="checkbox" data-k="h.${i}.rc" id="h${i}-rc"> Rent-controlled</label></div>
+  </div>
+  <p class="note" id="hn${i}"></p><p class="warn" id="hw${i}"></p>
+ </article>`).join('');
+ $('focus').innerHTML=S.homes.map((h,i)=>`<option value="${i}">${esc(h.name)}</option>`).join('');
+ sync($('cards'));
+}
+function renderRules(){
+ const r=S.rules;
+ const br=(key,t)=>`<fieldset><legend>${t}</legend><div class="rt"><span>From $</span><span>Rate %</span>${r[key].map((b,j)=>`<input type="number" step="1000" data-k="r.${key}.${j}.0" id="r-${key}-${j}a" aria-label="${t} bracket ${j+1} from"><input type="number" step="0.05" data-k="r.${key}.${j}.1" id="r-${key}-${j}b" aria-label="${t} bracket ${j+1} rate">`).join('')}</div></fieldset>`;
+ const one=(k,l,st)=>`<label>${l}<input type="number" step="${st}" data-k="r.${k}" id="r-${k}"></label>`;
+ $('rulebox').innerHTML=br('on','Ontario land transfer tax')+br('to','Toronto municipal land transfer tax')+
+  `<fieldset><legend>CMHC premium by loan-to-value</legend><div class="rt"><span>LTV up to %</span><span>Premium %</span>${r.cmhc.map((b,j)=>`<input type="number" step="1" data-k="r.cmhc.${j}.0" id="r-c${j}a" aria-label="LTV tier ${j+1}"><input type="number" step="0.05" data-k="r.cmhc.${j}.1" id="r-c${j}b" aria-label="Premium tier ${j+1}">`).join('')}</div>
+  <div class="fg" style="margin-top:8px">${one('sur','30-year surcharge, pts',0.05)}${one('pst','Sales tax on premium %',0.5)}</div></fieldset>
+  <fieldset><legend>Down payment and rebates</legend><div class="fg">${one('dp1','Min % on first part',0.5)}${one('dpLim','First part up to $',10000)}${one('dp2','Min % above that',0.5)}${one('cap','Insured price cap $',50000)}${one('dp3','Min % at or above cap',1)}${one('onReb','Ontario first-time rebate $',100)}${one('toReb','Toronto first-time rebate $',25)}${one('hst','HST on commission %',0.5)}</div></fieldset>
+  <fieldset><legend>Stress test</legend><div class="fg">${one('qBuf','Buffer over rate, pts',0.25)}${one('qFloor','Floor rate %',0.05)}${one('gds','GDS limit %',1)}${one('tds','TDS limit %',1)}</div></fieldset>`;
+ sync($('rulebox'));
+}
+function renderScen(){
+ let L={};try{L=JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){}
+ const ks=Object.keys(L);
+ $('slist').innerHTML=ks.length?ks.map(k=>`<div><b>${esc(k)}</b><button type="button" data-load="${esc(k)}">Load</button><button type="button" data-dels="${esc(k)}">Delete</button></div>`).join(''):'<p class="sm mut">No saved scenarios yet. Your current inputs are kept in this browser automatically.</p>';
+ return L;
+}
+
+/* ---------- charts ---------- */
+function ticks(lo,hi,n=5){const st0=(hi-lo||1)/n,m=10**Math.floor(Math.log10(st0)),st=[1,2,2.5,5,10].map(x=>x*m).find(x=>x>=st0);const a=[];for(let v=Math.floor(lo/st)*st;v<=hi+st*1e-6;v+=st)a.push(v);if(a.at(-1)<hi)a.push(a.at(-1)+st);return a}
+function chart(svg,{series=[],bands=[],H,h=340,labels=true,xl}){
+ const W=svg.clientWidth||640,narrow=W<560,mL=58,mR=labels&&!narrow?150:14,mT=12,mB=30;
+ svg.setAttribute('viewBox',`0 0 ${W} ${h}`);svg.setAttribute('height',h);
+ const all=[0,...series.flatMap(s=>s.pts),...bands.flatMap(b=>[...b.lo,...b.hi])].filter(isFinite);
+ const tk=ticks(Math.min(...all),Math.max(...all)),lo=tk[0],hi=tk.at(-1);
+ const X=y=>mL+y/H*(W-mL-mR),Y=v=>mT+(1-(v-lo)/(hi-lo||1))*(h-mT-mB);
+ let o=tk.map(t=>`<line x1="${mL}" x2="${W-mR}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)" stroke-width="${t===0?1.5:.6}" ${t===0?'':'stroke-dasharray="2 4"'}/><text x="${mL-8}" y="${Y(t)+4}" text-anchor="end" fill="var(--mut)">${mk(t)}</text>`).join('');
+ const st=Math.max(1,Math.ceil(H/(narrow?5:10)));
+ for(let y=0;y<=H;y+=st)o+=`<text x="${X(y)}" y="${h-8}" text-anchor="middle" fill="var(--mut)">${xl?xl(y):y===0?'Buy':'Yr '+y}</text>`;
+ bands.forEach(b=>{o+=`<path d="M${b.hi.map((v,y)=>X(y)+','+Y(v)).join('L')}L${b.lo.map((v,y)=>X(y)+','+Y(v)).reverse().join('L')}Z" fill="${b.c}" opacity="${b.op}"/>`});
+ series.forEach(s=>{o+=`<path d="M${s.pts.map((v,y)=>X(y).toFixed(1)+','+Y(v).toFixed(1)).join('L')}" fill="none" stroke="${s.c}" stroke-width="${s.w||2.5}" ${s.dash?'stroke-dasharray="6 5"':''} stroke-linejoin="round"/>`});
+ if(labels&&!narrow){
+  const ls=series.map(s=>({s,y:Y(s.pts.at(-1))})).sort((a,b)=>a.y-b.y);
+  for(let k=1;k<ls.length;k++)if(ls[k].y-ls[k-1].y<16)ls[k].y=ls[k-1].y+16;
+  ls.forEach(l=>{o+=`<circle cx="${X(H)}" cy="${Y(l.s.pts.at(-1))}" r="3.5" fill="${l.s.c}"/><text x="${X(H)+10}" y="${l.y+4}" fill="var(--ink)" font-weight="600">${esc(l.s.name.length>17?l.s.name.slice(0,16)+'…':l.s.name)}</text>`});
+ }
+ o+=`<line id="${svg.id}-hv" x1="0" x2="0" y1="${mT}" y2="${h-mB}" stroke="var(--ink)" stroke-width="1" opacity="0"/>`;
+ svg.innerHTML=o;svg._g={X,mL,mR,W,H};
+}
+
+/* ---------- render outputs ---------- */
+let RES=[];
+function render(){
+ const g=S.g,r=S.rules;g.H=Math.max(1,Math.min(30,Math.round(+g.H||1)));
+ RES=S.homes.map(h=>sim(h,g,r));
+ const H=g.H,f=FREQ[g.freq]||FREQ.m;
+ $('dpl').textContent=g.dp<=0?'Minimum allowed':g.dp>=100?'All cash':`${g.dp}% (or the minimum, if higher)`;
+ document.querySelectorAll('[data-dp]').forEach(b=>b.classList.toggle('on',+b.dataset.dp===+g.dp));
+ document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===S.ui.metric));
+ document.querySelectorAll('[data-per]').forEach(b=>b.classList.toggle('on',b.dataset.per===S.ui.per));
+ const INV=!!g.inv;
+ document.querySelectorAll('[data-inv]').forEach(b=>b.classList.toggle('on',+b.dataset.inv===+INV));
+ $('invbox').hidden=!INV;$('investor').hidden=!INV;
+ document.querySelector('[data-m="adv"]').textContent=INV?'Vs index fund':'Buy vs rent';
+ $('mdesc').textContent=INV&&S.ui.metric==='adv'?'Rental net worth minus what the same cash would be worth in an index fund, topping it up whenever the rental needs cash.':INV&&S.ui.metric==='net'?'What you would walk away with if you sold that year, after selling costs, mortgage penalty and capital gains tax, plus positive cash flow invested.':INV&&S.ui.metric==='cum'?'Upfront cash plus all the cash the rental needed after rent came in.':METRICS[S.ui.metric][1];
+ // card notes
+ RES.forEach((s,i)=>{const n=$('hn'+i),w=$('hw'+i);if(!n)return;
+  n.textContent=`Down ${money(s.dp)} (${pct(s.dpPct)}); minimum ${money(s.minD)}.`+(s.reb?` HST rebate ${money(s.reb)}.`:'')+(s.h.fee&&s.h.sqft?` Fee $${(s.h.fee/s.h.sqft).toFixed(2)}/sq ft.`:'')+(s.insured?` CMHC ${pct(s.premRate,2)} = ${money(s.prem)}.`:'');
+  w.textContent=s.warn.join(' ')});
+ // finding
+ if(RES.length){
+  const best=RES.reduce((a,b)=>b.L.net>a.L.net?b:a),bestAdv=RES.reduce((a,b)=>b.L.adv>a.L.adv?b:a);
+  const sc={bear:'bear',base:'base',bull:'bull'}[g.scen];
+  if(INV)$('find').textContent=`As a rental over ${H} year${H>1?'s':''} in the ${sc} case, the ${best.h.name.toLowerCase()} leaves you with the most after tax: ${mk(best.L.net)}. `+(bestAdv.L.adv>0?`Against putting the same cash in an index fund, the ${bestAdv.h.name.toLowerCase()} comes out furthest ahead, by ${mk(bestAdv.L.adv)}.`:`But an index fund beats every rental here; the ${bestAdv.h.name.toLowerCase()} is closest, ${mk(-bestAdv.L.adv)} behind.`);
+  else $('find').textContent=`Over ${H} year${H>1?'s':''} in the ${sc} case, the ${best.h.name.toLowerCase()} leaves you with the most if sold: ${mk(best.L.net)}. `+
+   (bestAdv.L.adv>0?`Against renting and investing the same cash, the ${bestAdv.h.name.toLowerCase()} comes out furthest ahead, by ${mk(bestAdv.L.adv)}.`:`But renting and investing the cash beats buying for every home here; the ${bestAdv.h.name.toLowerCase()} is closest, ${mk(-bestAdv.L.adv)} behind.`);
+ }else $('find').textContent='Add a home to start comparing.';
+ // main chart
+ const key={net:'net',adv:'adv',eq:'eq',v:'v',cum:'cum'}[S.ui.metric];
+ chart($('chart'),{H,series:RES.map((s,i)=>({name:s.h.name,c:col(i),pts:s.rows.map(x=>x[key])}))});
+ readout(H);
+ // KPIs
+ const bi=RES.length?RES.reduce((b,s,i)=>s.L.adv>RES[b].L.adv?i:b,0):-1;
+ $('kpis').innerHTML=RES.map((s,i)=>`<div class="kpi${i===bi?' best':''}"><div><span class="dot" style="background:${col(i)}"></span><b style="display:inline;font-size:16px">${esc(s.h.name)}</b></div>
+  <b>${mk(s.L.net)}</b><div class="mut sm">net worth if sold in year ${H}</div>
+  <div class="l" style="margin-top:8px"><span>${INV?'vs index fund':'vs renting'}</span><span class="${i===bi?'':sgn(s.L.adv)}">${s.L.adv>=0?'+':''}${mk(s.L.adv)}</span></div>
+  <div class="l"><span>Cash to close</span><span>${mk(s.upfront)}</span></div>
+  <div class="l"><span>${f.l} payment</span><span>${money(s.firstPay)}</span></div>
+  ${INV?`<div class="l"><span>Cash flow, year 1</span><span>${money(s.rows[1].cf/12)}/mo</span></div><div class="l"><span>Cap rate</span><span>${pct(s.rows[1].noi/s.P*100,2)}</span></div>`:`<div class="l"><span>All-in, year 1</span><span>${money(s.rows[1].out/12)}/mo</span></div>`}
+  <div class="l"><span>Return on cash</span><span>${pct(s.irr)}</span></div></div>`).join('');
+ // upfront
+ const UP=[['Down payment','dp','var(--ink)'],['Ontario LTT','onN','light-dark(#2457c5,#79a2ff)'],['Toronto LTT','toN','light-dark(#d23b16,#ff7350)'],['Tax on CMHC premium','pst','light-dark(#c08f00,#ffd23f)'],['Closing and moving','closing','light-dark(#8a8a84,#8a8a84)']];
+ RES.forEach(s=>{s.onN=s.onT-s.onR;s.toN=s.toT-s.toR});
+ const umax=Math.max(1,...RES.map(s=>s.upfront));
+ $('upleg').innerHTML=UP.map(u=>`<span><i style="background:${u[2]}"></i>${u[0]}</span>`).join('');
+ $('upbars').innerHTML=RES.map(s=>`<div class="br"><div><span class="dot" style="background:${col(RES.indexOf(s))}"></span>${esc(s.h.name)}</div><div class="t" style="width:${s.upfront/umax*100}%" title="${UP.map(u=>u[0]+': '+money(s[u[1]])).join(', ')}">${UP.map(u=>`<span style="width:${s.upfront?s[u[1]]/s.upfront*100:0}%;background:${u[2]}"></span>`).join('')}</div><div class="v">${money(s.upfront)}</div></div>`).join('');
+ $('uph').textContent=RES.length?`Cash needed on closing day: ${mk(Math.min(...RES.map(s=>s.upfront)))} to ${mk(umax)}`:'Cash needed on closing day';
+ // recurring
+ const [pl,pn]=PERS[S.ui.per];
+ const RC=[['Mortgage','mort','var(--ink)'],['Property tax','tax','light-dark(#2457c5,#79a2ff)'],['Condo fee','fee','light-dark(#d23b16,#ff7350)'],['Insurance','ins','light-dark(#c08f00,#ffd23f)'],['Utilities and other','util','light-dark(#1f7f7a,#5fd0c8)'],['Maintenance','maint','light-dark(#8a8a84,#8a8a84)'],['Special assessment reserve','sa','light-dark(#8b3fa8,#d19bf0)']];
+ const y1=RES.map(s=>{const x=s.rows[1];return {...x,tot:RC.reduce((a,c)=>a+x[c[1]],0)}});
+ const rmax=Math.max(1,...y1.map(x=>x.tot));
+ $('recleg').innerHTML=RC.map(u=>`<span><i style="background:${u[2]}"></i>${u[0]}</span>`).join('');
+ $('recbars').innerHTML=RES.map((s,i)=>`<div class="br"><div><span class="dot" style="background:${col(i)}"></span>${esc(s.h.name)}</div><div class="t" style="width:${y1[i].tot/rmax*100}%">${RC.map(u=>`<span style="width:${y1[i].tot?y1[i][u[1]]/y1[i].tot*100:0}%;background:${u[2]}" title="${u[0]}: ${money(y1[i][u[1]]/pn)}"></span>`).join('')}</div><div class="v">${money(y1[i].tot/pn)}</div></div>`).join('');
+ $('rectab').innerHTML=`<thead><tr><th>${pl} cost, year 1</th>${RES.map(s=>`<th>${esc(s.h.name)}</th>`).join('')}</tr></thead><tbody>`+
+  RC.map(u=>`<tr><td>${u[0]}</td>${y1.map(x=>`<td>${money(x[u[1]]/pn)}</td>`).join('')}</tr>`).join('')+
+  `<tr class="k"><td>Total</td>${y1.map(x=>`<td>${money(x.tot/pn)}</td>`).join('')}</tr>`+
+  `<tr><td>Of which builds equity (principal)</td>${y1.map(x=>`<td>${money(x.Pr/pn)}</td>`).join('')}</tr>`+
+  `<tr><td>Rent for a similar home</td>${y1.map(x=>`<td>${money(x.rent/pn)}</td>`).join('')}</tr>`+
+  `<tr><td>Actual mortgage payment (${f.l.toLowerCase()})</td>${RES.map(s=>`<td>${money(s.firstPay)}</td>`).join('')}</tr></tbody>`;
+ // horizon table
+ $('hzh').textContent=`After ${H} year${H>1?'s':''}`;
+ const T=[
+  ['Purchase price',s=>money(s.P)],['Down payment',s=>`${money(s.dp)} (${pct(s.dpPct)})`],['CMHC premium added to loan',s=>money(s.prem)],['Mortgage at start',s=>money(s.loan)],['Amortization',s=>s.A+' years'],
+  ['Cash to close',s=>money(s.upfront),'k sep'],
+  ['Mortgage interest paid',s=>money(sum(s,'I'))],['Principal repaid',s=>money(sum(s,'Pr')+sum(s,'pre'))],['Property tax',s=>money(sum(s,'tax'))],['Condo fees',s=>money(sum(s,'fee'))],['Insurance and utilities',s=>money(sum(s,'ins')+sum(s,'util'))],['Maintenance and reserve',s=>money(sum(s,'maint')+sum(s,'sa'))],
+  [INV?'Total cash put in (after rent)':'Total cash spent',s=>money(s.L.cum),'k'],['Unrecoverable costs',s=>money(s.L.unrec),'sep'],
+  ['Home value',s=>money(s.L.v)],['Mortgage balance left',s=>money(s.L.bal)],['Selling costs',s=>money(s.L.sc)],['Mortgage break penalty',s=>money(s.L.pen)],...(INV?[['Capital gains tax',s=>money(s.L.cgt)]]:[]),['Net proceeds from sale',s=>money(s.proceeds),'k'],
+  ['Price growth vs purchase',s=>pct((s.L.v/s.P-1)*100)],['Net proceeds minus cash spent',s=>cls(s.proceeds-s.L.cum),'sep'],
+  [INV?'Positive cash flow invested':'Owner savings invested',s=>money(s.L.O)],[INV?'Investor net worth':'Owner net worth',s=>money(s.L.net),'k'],[INV?'Same cash in an index fund':'Renter net worth (rent and invest)',s=>money(s.L.renter)],[INV?'Rental vs index fund':'Buy vs rent',s=>cls(s.L.adv),'k'],
+  [INV?'Rental pulls ahead in':'Buying pulls ahead in',s=>s.be>0?'Year '+s.be:'Not within '+H+' yrs'],[INV?'Annual return on cash, after tax':'Annual return on cash (rent saved counted)',s=>pct(s.irr)]];
+ $('hztab').innerHTML=`<thead><tr><th>Measure</th>${RES.map((s,i)=>`<th><span class="dot" style="background:${col(i)}"></span>${esc(s.h.name)}</th>`).join('')}</tr></thead><tbody>${T.map(t=>`<tr class="${t[2]||''}"><td>${t[0]}</td>${RES.map(s=>`<td>${t[1](s)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+ // qualify
+ const qr=Math.max(+g.rate+ +r.qBuf,+r.qFloor);
+ $('qtab').innerHTML=`<thead><tr><th>Home</th><th>Qualifying payment</th><th>GDS</th><th>TDS</th><th>Result</th></tr></thead><tbody>`+RES.map((s,i)=>{
+  const mi=g.inc/12+(INV?s.h.rent*r.rentAdd/100:0),qp=s.loan>0?pmt(per(qr,12,'fixed'),12*s.A,s.loan):0,hs=qp+s.h.tax/12+ +g.heat+s.h.fee/2,gds=hs/mi*100,tds=(hs+ +g.debts)/mi*100,ok=gds<=r.gds&&tds<=r.tds;
+  return `<tr><td><span class="dot" style="background:${col(i)}"></span>${esc(s.h.name)}</td><td>${money(qp)}/mo at ${pct(qr,2)}</td><td class="${gds<=r.gds?'':'neg'}">${pct(gds)}</td><td class="${tds<=r.tds?'':'neg'}">${pct(tds)}</td><td class="${ok?'pos':'neg'}"><b>${ok?'Qualifies':'Does not qualify'}</b></td></tr>`}).join('')+'</tbody>';
+ renderFund(INV);if(INV)renderInv();renderRisk();renderSched();
+}
+function renderFund(INV){
+ const g=S.g,r=S.rules,nb=+g.buyers||1,ok=g.ftb&&!INV,W=[];
+ if(!ok&&(g.fhsa>0||g.hbp>0))W.push(INV?'FHSA and Home Buyers\' Plan money cannot buy a rental, so they are left out.':'FHSA and Home Buyers\' Plan need a first-time buyer, so they are left out.');
+ if(ok&&g.hbp>r.hbpMax*nb)W.push(`The Home Buyers' Plan limit is ${money(r.hbpMax)} per person, ${money(r.hbpMax*nb)} for ${nb}.`);
+ if(ok&&g.fhsa>r.fhsaMax*nb*1.6)W.push(`FHSA contributions are capped at ${money(r.fhsaMax)} per person; a balance this high assumes a lot of growth.`);
+ $('fwarn').textContent=W.join(' ');
+ const SRC=[['Gift','gift','light-dark(#c08f00,#ffd23f)'],['FHSA','fhsa','light-dark(#1f7f7a,#5fd0c8)'],['RRSP Home Buyers\' Plan','hbp','light-dark(#2457c5,#79a2ff)'],['Savings','sav','var(--ink)'],['Shortfall','short','light-dark(#c2361a,#ff7a5c)']];
+ const F=RES.map(s=>{let need=s.upfront;const u={};for(const[, k] of SRC){if(k==='short')continue;const have=k==='fhsa'||k==='hbp'?(ok?+g[k]:0):+g[k];u[k]=Math.max(0,Math.min(have,need));need-=u[k]}u.short=Math.max(0,need);u.left=(ok?+g.fhsa+ +g.hbp:0)+ +g.gift+ +g.sav-s.upfront+u.short;return u});
+ const mx=Math.max(1,...RES.map(s=>s.upfront));
+ $('fh').textContent=F.some(u=>u.short>0)?`Your savings cover ${F.filter(u=>!u.short).length} of ${F.length} homes`:'Your savings cover every home';
+ $('fleg').innerHTML=SRC.map(u=>`<span><i style="background:${u[2]}"></i>${u[0]}</span>`).join('');
+ $('fbars').innerHTML=RES.map((s,i)=>`<div class="br"><div><span class="dot" style="background:${col(i)}"></span>${esc(s.h.name)}</div><div class="t" style="width:${s.upfront/mx*100}%">${SRC.map(u=>`<span style="width:${s.upfront?F[i][u[1]]/s.upfront*100:0}%;background:${u[2]}" title="${u[0]}: ${money(F[i][u[1]])}"></span>`).join('')}</div><div class="v ${F[i].short?'neg':''}">${F[i].short?'Short '+mk(F[i].short):mk(F[i].left)+' left'}</div></div>`).join('');
+ $('ftab').innerHTML=`<thead><tr><th>Source</th>${RES.map(s=>`<th>${esc(s.h.name)}</th>`).join('')}</tr></thead><tbody><tr class="k"><td>Cash to close</td>${RES.map(s=>`<td>${money(s.upfront)}</td>`).join('')}</tr>`+
+  SRC.map(u=>`<tr><td>${u[0]}</td>${F.map(x=>`<td class="${u[1]==='short'&&x.short?'neg':''}">${money(x[u[1]])}</td>`).join('')}</tr>`).join('')+
+  `<tr><td>Left over after closing</td>${F.map(x=>`<td>${money(Math.max(0,x.left))}</td>`).join('')}</tr><tr><td>Home Buyers' Plan repayment, years 3 to 17</td>${F.map(x=>`<td>${money(x.hbp/15)}/yr</td>`).join('')}</tr></tbody>`;
+ FUND=F;
+}
+let FUND=[];
+function renderInv(){
+ const H=S.g.H,mx=Math.max(1,...RES.map(s=>Math.abs(s.rows[1].cf/12)));
+ const bar=v=>{const w=Math.abs(v)/mx*40;return v>=0?`<span style="left:50%;width:${w}%;background:var(--good)"></span><em style="left:calc(50% + ${w}% + 4px)">+${money(v)}</em>`:`<span style="right:50%;width:${w}%;background:var(--bad)"></span><em style="right:calc(50% + ${w}% + 4px)">${money(v)}</em>`};
+ $('cfbars').innerHTML=RES.map((s,i)=>`<div class="tr"><span><span class="dot" style="background:${col(i)}"></span>${esc(s.h.name)}</span><div class="tw">${bar(s.rows[1].cf/12)}</div></div>`).join('');
+ const best=RES.reduce((a,b)=>b.rows[1].cf>a.rows[1].cf?b:a,RES[0]);
+ $('ivh').textContent=RES.length?(best.rows[1].cf>=0?`As a rental, the ${best.h.name.toLowerCase()} pays for itself in year one`:`As a rental, every home needs cash from you in year one`):'As a rental';
+ const y1=s=>s.rows[1],T=[
+  ['Rent collected after vacancy',s=>money(y1(s).eff)],['Operating costs',s=>money(y1(s).opex)],['Net operating income (NOI)',s=>money(y1(s).noi),'k'],['Cap rate',s=>pct(y1(s).noi/s.P*100,2)],
+  ['Mortgage payments',s=>money(y1(s).mort+y1(s).pre)],['Debt service coverage (NOI ÷ payments)',s=>y1(s).mort?(y1(s).noi/y1(s).mort).toFixed(2):'—'],['Cash flow before tax',s=>cls(y1(s).cfp),'k'],
+  ['Income tax on rent (negative = refund)',s=>money(y1(s).rtax)],['Cash flow after tax',s=>cls(y1(s).cf),'k sep'],['Cash-on-cash return, year 1',s=>pct(y1(s).cf/s.upfront*100)],
+  ['Rent-controlled',s=>s.h.rc?'Yes':'No'],[`Cash flow after tax, ${H} years`,s=>cls(sum(s,'cf'))],['Capital gains tax at sale',s=>money(s.L.cgt)],['Annual return on cash, after tax',s=>pct(s.irr),'k']];
+ $('ivtab').innerHTML=`<thead><tr><th>Year one, per year</th>${RES.map((s,i)=>`<th><span class="dot" style="background:${col(i)}"></span>${esc(s.h.name)}</th>`).join('')}</tr></thead><tbody>${T.map(t=>`<tr class="${t[2]||''}"><td>${t[0]}</td>${RES.map(s=>`<td>${t[1](s)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+function renderHist(){
+ const A=S.ui.area==='all'?'all':'city',K=['det','semi','town','apt','comp'];
+ document.querySelectorAll('[data-area]').forEach(b=>b.classList.toggle('on',b.dataset.area===A));
+ const ST=K.map(k=>({k,...hstat(A,k)}));
+ const top=ST.filter(x=>x.k!=='comp').reduce((a,b)=>b.c10>a.c10?b:a);
+ $('hh').textContent=`${HN[top.k]}s grew fastest over 10 years; every type is down since the February 2022 peak`;
+ const HC={det:'var(--ink)',semi:'light-dark(#d23b16,#ff7350)',town:'light-dark(#2457c5,#79a2ff)',apt:'light-dark(#c08f00,#ffd23f)',comp:'var(--mut)'};
+ const series=K.map(k=>{let v=100;return{name:HN[k].replace(' (composite)',''),c:HC[k],dash:k==='comp',w:k==='comp'?2:2.5,pts:[100,...HIST[A][k].map(x=>v*=1+x/100)]}});
+ chart($('hchart'),{H:HIST.yrs.length,h:300,series,xl:y=>String(2014+y)});
+ $('htab').innerHTML=`<thead><tr><th>Home type</th><th>Benchmark, Nov 2026</th><th>From Feb 2022 peak</th><th>Last 5 yrs, per yr</th><th>Last 10 yrs, per yr</th><th>Last 12 yrs, per yr</th><th>Volatility</th></tr></thead><tbody>`+
+  ST.map(x=>`<tr class="${x.k==='comp'?'k':''}"><td><span class="dot" style="background:${HC[x.k]}"></span>${HN[x.k]}</td><td>${money(x.bm)}</td><td class="${sgn(x.pk)}">${pct(x.pk)}</td><td class="${sgn(x.c5)}">${pct(x.c5)}</td><td class="${sgn(x.c10)}">${pct(x.c10)}</td><td class="${sgn(x.c12)}">${pct(x.c12)}</td><td>${pct(x.sd)}</td></tr>`).join('')+'</tbody>';
+ $('hyears').innerHTML=`<thead><tr><th>Year</th>${K.map(k=>`<th>${HN[k].replace(' (composite)','')}</th>`).join('')}</tr></thead><tbody>`+HIST.yrs.map((y,j)=>`<tr><td>${y}${y===2026?' (to Nov)':''}</td>${K.map(k=>`<td class="${sgn(HIST[A][k][j])}">${pct(HIST[A][k][j],2)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+}
+const sum=(s,k)=>s.rows.slice(1).reduce((a,x)=>a+(x[k]||0),0);
+const cls=v=>`<span class="${sgn(v)}">${v>=0?'+':''}${money(v)}</span>`;
+function readout(y){const H=S.g.H,key=S.ui.metric;y=y==null?H:y;
+ $('read').innerHTML=`<b>${y===0?'At purchase':'Year '+y}</b>`+RES.map((s,i)=>`<span><span class="dot" style="background:${col(i)}"></span>${esc(s.h.name)} ${mk(s.rows[y][key])}</span>`).join('')}
+let mcCache={},TOR=[];
+function renderRisk(){
+ const i=Math.min(S.ui.focus,S.homes.length-1);if(i<0){$('fan').innerHTML='';$('tor').innerHTML='';$('mcs').innerHTML='';return}
+ $('focus').value=i;const h=S.homes[i],g=S.g,r=S.rules,base=RES[i];
+ const ck=JSON.stringify([h,g,r]);if(mcCache.k!==ck)mcCache={k:ck,m:mc(h,g,r)};const m=mcCache.m;
+ chart($('fan'),{H:g.H,h:300,labels:false,bands:[{lo:m.p10,hi:m.p90,c:col(i),op:.15},{lo:m.p25,hi:m.p75,c:col(i),op:.25}],series:[{name:'Renter, median',c:'var(--mut)',pts:m.r50,dash:1,w:2},{name:'Owner, median',c:col(i),pts:m.p50}]});
+ $('mcs').innerHTML=[[mk(m.p50[g.H]),'Median net worth if sold'],[`${mk(m.p10[g.H])} to ${mk(m.p90[g.H])}`,'80% of outcomes'],[Math.round(m.beat*100)+'%','Chance buying beats renting'],[Math.round(m.below*100)+'%','Chance price is below what you paid'],[Math.round(m.loss*100)+'%','Chance sale returns less than cash to close']].map(x=>`<div><b>${x[0]}</b><span class="sm mut">${x[1]}</span></div>`).join('')+`<div class="sm mut" style="grid-column:1/-1">Solid line: owner median. Dashed: renter median.</div>`;
+ // tornado
+ const sc=g.scen,F=[
+  ['Price growth ±1.5 pts',d=>({h:{...h,g:{...h.g,[sc]:+h.g[sc]+1.5*d}}})],
+  ['Renewal rate ±1 pt',d=>({g:{...g,renew:+g.renew+d}}),-1],
+  ['First-term rate ±1 pt',d=>({g:{...g,rate:+g.rate+d}}),-1],
+  ['Rent ±15%',d=>({h:{...h,rent:h.rent*(1+.15*d)}})],...(g.inv?[['Vacancy ±3 pts',d=>({g:{...g,vac:Math.max(0,+g.vac+3*d)}}),-1]]:[]),
+  ['Investment return ±2 pts',d=>({g:{...g,ra:+g.ra+2*d}}),-1],
+  ['Fees and maintenance ±30%',d=>({h:{...h,fee:h.fee*(1+.3*d),maint:h.maint*(1+.3*d),sa:h.sa*(1+.3*d)}}),-1],
+  ['Property tax growth ±2 pts',d=>({g:{...g,taxG:+g.taxG+2*d}}),-1],
+  ['Sale commission ±1 pt',d=>({g:{...g,comm:+g.comm+d}}),-1]];
+ const b0=base.L.adv,rows=TOR=F.map(([n,fn])=>{const lo=fn(-1),hi=fn(1);const a=sim(lo.h||h,lo.g||g,r).L.adv-b0,b=sim(hi.h||h,hi.g||g,r).L.adv-b0;return{n,a,b,span:Math.abs(a-b)}}).sort((x,y)=>y.span-x.span);
+ const mx=Math.max(1,...rows.flatMap(x=>[Math.abs(x.a),Math.abs(x.b)]));
+ const bar=v=>{const w=Math.abs(v)/mx*30;return v>=0?`<span style="left:50%;width:${w}%;background:var(--good)"></span><em style="left:calc(50% + ${w}% + 4px)">+${mk(v)}</em>`:`<span style="right:50%;width:${w}%;background:var(--bad)"></span><em style="right:calc(50% + ${w}% + 4px)">${mk(v)}</em>`};
+ $('tor').innerHTML=`<p class="sm" style="margin:0">Base: ${g.inv?'the rental is':'buying is'} ${b0>=0?'ahead by':'behind by'} <b>${mk(Math.abs(b0))}</b> in year ${g.H}</p>`+rows.map(x=>`<div class="tr"><span>${x.n}</span><div class="tw">${x.a*x.b<0?bar(x.a)+bar(x.b):bar(Math.abs(x.a)>Math.abs(x.b)?x.a:x.b)}</div></div>`).join('');
+}
+function renderSched(){
+ const i=Math.min(S.ui.focus,S.homes.length-1);if(i<0){$('stab').innerHTML='';return}
+ const s=RES[i];$('sch').textContent=`Mortgage schedule: ${s.h.name}`;
+ $('stab').innerHTML=`<thead><tr><th>Year</th><th>Rate</th><th>Interest</th><th>Principal</th><th>Prepaid</th><th>Balance</th><th>Home value</th><th>Equity</th></tr></thead><tbody>`+
+  s.rows.slice(1).map(x=>`<tr><td>${x.y}</td><td>${pct(x.rate,2)}</td><td>${money(x.I)}</td><td>${money(x.Pr)}</td><td>${money(x.pre)}</td><td>${money(x.bal)}</td><td>${money(x.v)}</td><td>${money(x.eq)}</td></tr>`).join('')+'</tbody>';
+}
+
+/* ---------- events ---------- */
+let raf;const rer=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(render)};
+document.addEventListener('input',e=>{const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;
+ let v=el.type==='checkbox'?el.checked:el.type==='number'||el.type==='range'?parseFloat(el.value):el.value;
+ if(typeof v==='number'&&!isFinite(v))return;
+ setPath(k,v);if(/^h\.\d+\.name$/.test(k)){$('focus').options[+k.split('.')[1]].textContent=v}
+ changed();rer()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.dp!=null){S.g.dp=+d.dp;sync();changed();render()}
+ else if(d.m){S.ui.metric=d.m;save();render()}
+ else if(d.inv!=null){S.g.inv=d.inv==='1';changed();render()}
+ else if(d.area){S.ui.area=d.area;save();renderHist()}
+ else if(d.per){S.ui.per=d.per;save();render()}
+ else if(d.del!=null){S.homes.splice(+d.del,1);S.ui.focus=Math.max(0,Math.min(S.ui.focus,S.homes.length-1));renderCards();changed();render()}
+ else if(d.load){const L=renderScen();if(L[d.load]){S=fix(clone(L[d.load]));all();changed();toast('Loaded '+d.load)}}
+ else if(d.dels){const L=renderScen();delete L[d.dels];try{localStorage.setItem(SKEY,JSON.stringify(L))}catch(x){}renderScen()}
+});
+function fix(o){o.g={...G,...o.g};o.rules={...clone(RULES),...o.rules};o.ui={metric:'net',per:'m',focus:0,area:'city',...o.ui};o.homes=o.homes||[];o.homes.forEach(h=>{if(h.rc==null)h.rc=!h.newBuild});return o}
+$('addb').onclick=()=>{S.homes.push(clone(TYPES[$('addt').value]));renderCards();changed();render();$('cards').lastElementChild.scrollIntoView({block:'nearest'})};
+$('focus').onchange=e=>{S.ui.focus=+e.target.value;save();renderRisk();renderSched()};
+$('undo').onclick=()=>{clearTimeout(htimer);if(!hist.length){toast('Nothing to undo');return}S=fix(JSON.parse(hist.pop()));last=JSON.stringify(S);save();all()};
+$('reset').onclick=()=>{hist.push(JSON.stringify(S));S=sample();last=JSON.stringify(S);save();all();toast('Sample homes restored. Undo brings yours back.')};
+$('ssave').onclick=()=>{const n=$('sname').value.trim()||('Scenario '+new Date().toLocaleDateString('en-CA'));const L=renderScen();L[n]=S;try{localStorage.setItem(SKEY,JSON.stringify(L));toast('Saved '+n)}catch(x){toast('This browser blocked saving')}$('sname').value='';renderScen()};
+const copy=async t=>{try{await navigator.clipboard.writeText(t);toast('Copied')}catch(x){$('imp').value=t;$('imp').select();toast('Copy blocked: text placed in the box below')}};
+$('cpjson').onclick=()=>copy(JSON.stringify(S));
+$('cpcsv').onclick=()=>{const rows=[...$('hztab').rows].map(r=>[...r.cells].map(c=>'"'+c.textContent.replace(/"/g,'""').replace(/−/g,'-')+'"').join(','));copy(rows.join('\n'))};
+$('impb').onclick=()=>{try{const o=JSON.parse($('imp').value);if(!o.g||!Array.isArray(o.homes))throw 0;hist.push(JSON.stringify(S));S=fix(o);save();all();toast('Scenario loaded')}catch(x){toast('That text is not a scenario from this tool')}};
+const svgC=$('chart');
+svgC.addEventListener('pointermove',e=>{const G2=svgC._g;if(!G2)return;const rc=svgC.getBoundingClientRect(),px=(e.clientX-rc.left)*(G2.W/rc.width);const y=Math.max(0,Math.min(G2.H,Math.round((px-G2.mL)/(G2.W-G2.mL-G2.mR)*G2.H)));const l=$('chart-hv');if(l){l.setAttribute('x1',G2.X(y));l.setAttribute('x2',G2.X(y));l.setAttribute('opacity',.4)}readout(y)});
+svgC.addEventListener('pointerleave',()=>{const l=$('chart-hv');if(l)l.setAttribute('opacity',0);readout()});
+const ro=new ResizeObserver(()=>rer());ro.observe(svgC);
+const roH=new ResizeObserver(()=>requestAnimationFrame(renderHist));roH.observe($('hchart'));
+$('happly').onclick=()=>{const A=S.ui.area==='all'?'all':'city';S.homes.forEach(h=>{const k=h.hk||(h.condo?(/town/i.test(h.type)?'town':'apt'):/semi/i.test(h.type)?'semi':/town/i.test(h.type)?'town':'det');Object.assign(h,hg(k,A))});renderCards();changed();render();toast('Growth set from TRREB history ('+(A==='all'?'all TRREB areas':'City of Toronto')+')')};
+/* ---------- PDF report ---------- */
+let DL=null;
+(async()=>{try{const d=await window.claude?.use?.('downloads');if(d){DL=d;$('pdf').hidden=false}}catch(e){}})();
+const loadLib=src=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error('Could not load the PDF library'));document.head.appendChild(sc)});
+const PC=['#111110','#d23b16','#2457c5','#c08f00','#7a7a74','#1f7f7a','#8b3fa8'];
+async function makePdf(){
+ if(!window.jspdf){await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js')}
+ const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'pt',format:'letter'});
+ const W=doc.internal.pageSize.getWidth(),PH=doc.internal.pageSize.getHeight(),M=40,g=S.g,H=g.H,f=FREQ[g.freq];
+ const t=x=>String(x).replace(/−/g,'-').replace(/…/g,'...').replace(/[–—]/g,'-').replace(/÷/g,'/').replace(/[^\x00-\xFF]/g,'');
+ let y=M;
+ const need=h=>{if(y+h>PH-M){doc.addPage();y=M}};
+ const head=(txt,sz=14)=>{need(sz+30);doc.setFont('helvetica','bold');doc.setFontSize(sz);doc.setTextColor(17);doc.text(t(txt),M,y+sz);y+=sz+8};
+ const para=(txt,sz=10)=>{doc.setFont('helvetica','normal');doc.setFontSize(sz);doc.setTextColor(60);const L=doc.splitTextToSize(t(txt),W-2*M);need(L.length*sz*1.35);doc.text(L,M,y+sz);y+=L.length*sz*1.35+6};
+ const table=(rows,opt={})=>{doc.autoTable({head:[rows[0].map(t)],body:rows.slice(1).map(r=>r.map(t)),startY:y,margin:{left:M,right:M},theme:'grid',styles:{fontSize:7.5,cellPadding:3,halign:'right',lineColor:200,lineWidth:.4},headStyles:{fillColor:[17,17,16],textColor:255,halign:'right'},columnStyles:{0:{halign:'left',cellWidth:150}},...opt});y=doc.lastAutoTable.finalY+18};
+ const dom=id=>[...$(id).rows].map(r=>[...r.cells].map(c=>c.textContent.trim()));
+ // cover
+ doc.setFillColor(255,230,0);doc.rect(0,0,W,8,'F');
+ doc.setFont('helvetica','bold');doc.setFontSize(24);doc.setTextColor(17);doc.text('HomeYield Toronto: home investment report',M,y+20);y+=34;
+ para(`Prepared ${new Date().toLocaleDateString('en-CA')} · ${g.inv?'Buying to rent out':'Buying to live in'} · ${H}-year hold · ${g.scen} growth case`,9);
+ para($('find').textContent,12);
+ para(`Assumptions: down payment ${g.dp<=0?'minimum allowed':g.dp+'% (or the minimum, if higher)'}; ${g.type==='var'?'variable':'fixed'} ${g.rate}% for ${g.term} years, then ${g.renew}%; ${g.amort}-year amortization; ${f.l.toLowerCase()} payments; ${g.ftb?'first-time buyer':'not a first-time buyer'}; ${g.toronto?'inside':'outside'} City of Toronto; inflation ${g.inf}%, investment return ${g.ra}%, property tax growth ${g.taxG}%, condo fee growth ${g.feeG}%, rent growth ${g.rentG}%, sale commission ${g.comm}% plus HST.`+(g.inv?` Rental: vacancy ${g.vac}%, management ${g.mgmt}%, marginal tax ${g.mtr}%.`:''),9);
+ // chart
+ const key=S.ui.metric,lbl=document.querySelector(`[data-m="${key}"]`).textContent;
+ head(`${lbl} over ${H} years`,12);
+ const cx=M+60,cw=W-2*M-200,ch=210;need(ch+40);const cy=y;
+ const all=[0,...RES.flatMap(s=>s.rows.map(r=>r[key]))],tk=ticks(Math.min(...all),Math.max(...all)),lo=tk[0],hi=tk.at(-1);
+ const X=i=>cx+i/H*cw,Y=v=>cy+(1-(v-lo)/(hi-lo||1))*ch;
+ doc.setFontSize(8);doc.setFont('helvetica','normal');
+ tk.forEach(v=>{doc.setDrawColor(v===0?120:220);doc.setLineWidth(v===0?.8:.4);doc.line(cx,Y(v),cx+cw,Y(v));doc.setTextColor(110);doc.text(t(mk(v)),cx-6,Y(v)+3,{align:'right'})});
+ const st=Math.max(1,Math.ceil(H/10));for(let i=0;i<=H;i+=st)doc.text(i?'Yr '+i:'Buy',X(i),cy+ch+12,{align:'center'});
+ const ends=[];
+ RES.forEach((s,k)=>{doc.setDrawColor(PC[k%PC.length]);doc.setLineWidth(1.6);for(let i=1;i<=H;i++)doc.line(X(i-1),Y(s.rows[i-1][key]),X(i),Y(s.rows[i][key]));ends.push({k,n:s.h.name,y:Y(s.rows[H][key])})});
+ ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<11)ends[i].y=ends[i-1].y+11;
+ ends.forEach(e=>{doc.setTextColor(PC[e.k%PC.length]);doc.setFont('helvetica','bold');doc.text(t(e.n),X(H)+8,e.y+3)});
+ y=cy+ch+28;
+ // tables
+ head('Cash needed on closing day',12);
+ table([['',...RES.map(s=>s.h.name)],['Down payment',...RES.map(s=>money(s.dp))],['Ontario land transfer tax',...RES.map(s=>money(s.onT-s.onR))],['Toronto land transfer tax',...RES.map(s=>money(s.toT-s.toR))],['Tax on CMHC premium',...RES.map(s=>money(s.pst))],['Closing and moving',...RES.map(s=>money(s.closing))],['New-home HST rebate',...RES.map(s=>money(-s.reb))],['Cash to close',...RES.map(s=>money(s.upfront))]]);
+ if(!g.inv&&$('ftab').rows.length){head('Where the down payment comes from',12);table(dom('ftab'))}
+ head('Ongoing cost in year one',12);table(dom('rectab'));
+ head(`After ${H} years`,12);table(dom('hztab'));
+ if(g.inv){head('As a rental',12);table(dom('ivtab'))}
+ head('Qualifying under the stress test',12);table(dom('qtab'));
+ const fh=S.homes[Math.min(S.ui.focus,S.homes.length-1)];
+ if(fh){head(`Range of outcomes: ${fh.name}`,12);para([...$('mcs').children].filter(d=>d.querySelector('b')).map(d=>d.querySelector('span').textContent+': '+d.querySelector('b').textContent).join(' · '),10);
+  head('What moves the result most',12);table([['Input','Change if lower','Change if higher'],...TOR.map(x=>[x.n,mk(x.a),mk(x.b)])],{columnStyles:{0:{halign:'left',cellWidth:200}}})}
+ head('TRREB price history',12);table(dom('htab'));
+ para('Source: TRREB MLS® Home Price Index. This report is a planning estimate, not financial advice. Rules used are the federal, Ontario and City of Toronto rules in force in December 2026 as entered in the tool.',8);
+ const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(140);doc.text(`Page ${i} of ${n}`,W-M,PH-20,{align:'right'})}
+ return doc.output('arraybuffer');
+}
+$('pdf').onclick=async()=>{const b=$('pdf');b.disabled=true;b.textContent='Building PDF…';
+ try{const data=await makePdf();await DL.save({filename:`homeyield-toronto-report-${new Date().toLocaleDateString('en-CA')}.pdf`,data});toast('PDF saved')}
+ catch(e){const c=e&&e.code;if(c==='declined')toast('Download cancelled');else if(c==='rate_limited')toast('A download is already waiting for you');else if(c==='host_unavailable')toast('This app cannot save files. Open the page in a browser.');else toast(e&&e.message?e.message:'Could not make the PDF')}
+ finally{b.disabled=false;b.textContent='Download PDF report'}};
+function all(){renderCards();renderRules();sync();renderScen();render();renderHist()}
+all();
+}
+</script>
+</body>
+</html>
