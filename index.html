@@ -369,21 +369,23 @@ const tkey=h=>h.hk||(h.condo?(/town/i.test(h.type||'')?'town':'apt'):/semi/i.tes
 function estimate(h,r){
  const k=tkey(h),T=TYP[k],d=DIST[h.district],cityBm=HIST.bm.city[k];
  const bm=d&&d[k]?d[k]:cityBm,fell=!!(d&&!d[k]);
- let p=bm,why=[];
- const sq=+h.sqft||0;if(sq>50)p*=(sq/T.sqft)**T.e;
- const db=(+h.beds||0)-T.beds,dba=(+h.baths||0)-T.baths;p*=1+db*(sq>50?.02:k==='apt'?.12:.06)+dba*.03;
- const pk=(+h.park||0)-T.park;p+=k==='apt'?pk*r.parkApt:pk>0?pk*r.parkHouse:pk*r.parkHouse*2;
+ let p=bm;
+ const sq0=+h.sqft||0,MIN={apt:300,town:600,semi:700,det:700}[k],sOK=sq0>=MIN&&sq0<=15000,sq=sOK?sq0:0,bad=sq0>0&&!sOK;
+ const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+ if(sq)p*=cl((sq/T.sqft)**T.e,.6,1.8);
+ const db=(+h.beds||0)-T.beds,dba=(+h.baths||0)-T.baths;p*=1+db*(sq?.02:k==='apt'?.12:.06)+dba*.03;
+ const pk=(+h.park||0)-T.park;p+=k==='apt'?pk*r.parkApt*Math.min(1.5,bm/cityBm):pk>0?pk*r.parkHouse:pk*r.parkHouse*2;
  if(h.locker&&h.condo)p+=+r.lockerVal;
  const age=new Date().getFullYear()-(+h.year||2000);
  if(k!=='apt'&&!h.condo){p*=1+({none:-.05,unfinished:0,finished:.03,suite:.07}[h.bsmt]||0);if(age<10)p*=1.06}
  else p*=1+(age<5?.05:age<20?0:age<40?-.05:-.1);
  const spread=k==='apt'?.06:.1;
  const df=Math.sqrt(bm/cityBm);
- let rent=(T.rent+db*T.bed+dba*150+((+h.park||0)>0&&k==='apt'?150:0))*(sq>50?(sq/T.sqft)**.3:1)*df;
+ let rent=(T.rent+db*T.bed+dba*150+((+h.park||0)>0&&k==='apt'?150:0))*(sq?cl((sq/T.sqft)**.3,.8,1.3):1)*df;
  rent=Math.round(rent/25)*25;
  const maint=h.condo?(age<10?.3:age<30?.4:.5):(age<10?.8:age<30?1:age<60?1.3:1.6);
  const sa=h.condo?(age<10?300:age<30?600:1200):0;
- return{p:Math.round(p/1000)*1000,lo:Math.round(p*(1-spread)/1000)*1000,hi:Math.round(p*(1+spread)/1000)*1000,rent,bm,fell,k,tax:Math.round(p*ASSESS[k]*r.taxRate/100/50)*50,maint,sa,rc:(+h.year||0)<2018,suite:Math.round(1500*df/25)*25+((+h.beds||0)>3?300:0)};
+ return{bad,sq0,MIN,p:Math.round(p/1000)*1000,lo:Math.round(p*(1-spread)/1000)*1000,hi:Math.round(p*(1+spread)/1000)*1000,rent,bm,fell,k,tax:Math.round(p*ASSESS[k]*r.taxRate/100/50)*50,maint,sa,rc:(+h.year||0)<2018,suite:Math.round(1500*df/25)*25+((+h.beds||0)>3?300:0)};
 }
 const DEF={district:'',beds:2,baths:1,park:0,locker:false,bsmt:'none',year:2000,suiteRent:0};
 const TYPES={
@@ -605,7 +607,7 @@ function render(){
  // card notes
  RES.forEach((s,i)=>{const n=$('hn'+i),w=$('hw'+i);if(!n)return;
   const E=estimate(s.h,S.rules),dn=DIST[s.h.district],sw=$('h'+i+'-sw');if(sw)sw.hidden=s.h.bsmt!=='suite';
-  $('he'+i).textContent=`Estimate: ${mk(E.p)} (likely ${mk(E.lo)} to ${mk(E.hi)}), rent about ${money(E.rent)}/mo${s.h.bsmt==='suite'?`, suite about ${money(E.suite)}/mo`:''}. Starts from the TRREB Nov 2026 ${({apt:'condo apartment',town:'townhouse',semi:'semi-detached',det:'detached'})[E.k]} benchmark for ${dn&&!E.fell?s.h.district:'the City of Toronto'}: ${mk(E.bm)}${E.fell?` (no ${s.h.district} figure for this type)`:''}.`;
+  $('he'+i).textContent=(E.bad?`Size ${E.sq0.toLocaleString('en-CA')} sq ft looks wrong for this type (under ${E.MIN} sq ft), so it was left out. Check the size. `:'')+`Estimate: ${mk(E.p)} (likely ${mk(E.lo)} to ${mk(E.hi)}), rent about ${money(E.rent)}/mo${s.h.bsmt==='suite'?`, suite about ${money(E.suite)}/mo`:''}. Starts from the TRREB Nov 2026 ${({apt:'condo apartment',town:'townhouse',semi:'semi-detached',det:'detached'})[E.k]} benchmark for ${dn&&!E.fell?s.h.district:'the City of Toronto'}: ${mk(E.bm)}${E.fell?` (no ${s.h.district} figure for this type)`:''}.`;
   n.textContent=`Down ${money(s.dp)} (${pct(s.dpPct)}); minimum ${money(s.minD)}.`+(s.reb?` HST rebate ${money(s.reb)}.`:'')+(s.h.fee&&s.h.sqft?` Fee $${(s.h.fee/s.h.sqft).toFixed(2)}/sq ft.`:'')+(s.insured?` CMHC ${pct(s.premRate,2)} = ${money(s.prem)}.`:'');
   w.textContent=s.warn.join(' ')});
  // finding
