@@ -1,3 +1,5 @@
+<p align="center"><img src="brand/logo-wordmark.png" alt="HomeYield Toronto" width="450"></p>
+
 # HomeYield Toronto
 
 HomeYield Toronto is a single-page web app that compares buying different kinds of Toronto homes as investments over time: condo apartments, condo and freehold townhouses, stacked townhouses, semi-detached, detached, duplexes and pre-construction condos.
@@ -23,3 +25,7 @@ Open `index.html` in any browser. No build step and no server are needed. Inputs
 Sample prices are TRREB's November 2026 City of Toronto benchmarks; fees, rents and the freehold townhouse price are estimates. Growth rates come from past data and are not forecasts. This is a planning tool, not financial advice.
 
 Sources: TRREB Market Watch and MLS® HPI tables, City of Toronto MLTT and property tax pages, CMHC, Ontario 2026 budget (HST relief), Ontario rent increase guideline.
+
+## Brand
+
+The logo is a house whose roofline is a rising price chart, with growing bars inside, on yellow #ffe600 with near-black #111110. Files are in `brand/`: `logo-icon.svg` (app icon), `logo-wordmark.svg` (icon with name), and PNG exports at 512, 192 and 32 pixels plus the wordmark.

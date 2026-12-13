@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="HomeYield Toronto logo">
+  <rect width="512" height="512" rx="104" fill="#ffe600"/>
+  <g fill="none" stroke="#111110" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M132 268V408H380V250"/>
+    <path d="M84 282L210 168L282 228L404 120"/>
+    <path d="M334 120H404V190"/>
+  </g>
+  <g fill="#111110">
+    <rect x="176" y="346" width="40" height="62" rx="6"/>
+    <rect x="236" y="314" width="40" height="94" rx="6"/>
+    <rect x="296" y="280" width="40" height="128" rx="6"/>
+  </g>
+</svg>
