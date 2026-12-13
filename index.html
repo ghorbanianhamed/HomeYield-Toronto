@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HomeYield Toronto</title>
-<meta name="claude:search" content="An interactive calculator comparing Toronto condos, townhouses, semi-detached and detached houses as investments over time. Set prices, down payment from the minimum to all cash, mortgage terms and every running cost, then see upfront cash, weekly to yearly costs, rent-vs-buy or rental cash flow, TRREB price history, Monte Carlo ranges and a PDF report. Like a total-cost-of-ownership or rent-vs-buy calculator with editable Ontario and Toronto rules.">
+<meta name="claude:search" content="An interactive calculator comparing Toronto condos, townhouses, semi-detached and detached houses as investments. Enter district, bedrooms, parking, basement and age to estimate price and rent from TRREB benchmarks, then set down payment, mortgage and every cost to see upfront cash, monthly costs, rent-vs-buy, basement-suite or rental cash flow, Monte Carlo ranges and a PDF report. Like a rent-vs-buy or total-cost-of-ownership calculator.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%20role%3D%22img%22%20aria-label%3D%22HomeYield%20Toronto%20logo%22%3E%20%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22104%22%20fill%3D%22%23ffe600%22/%3E%20%3Cg%20fill%3D%22none%22%20stroke%3D%22%23111110%22%20stroke-width%3D%2234%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%20%3Cpath%20d%3D%22M132%20268V408H380V250%22/%3E%20%3Cpath%20d%3D%22M84%20282L210%20168L282%20228L404%20120%22/%3E%20%3Cpath%20d%3D%22M334%20120H404V190%22/%3E%20%3C/g%3E%20%3Cg%20fill%3D%22%23111110%22%3E%20%3Crect%20x%3D%22176%22%20y%3D%22346%22%20width%3D%2240%22%20height%3D%2262%22%20rx%3D%226%22/%3E%20%3Crect%20x%3D%22236%22%20y%3D%22314%22%20width%3D%2240%22%20height%3D%2294%22%20rx%3D%226%22/%3E%20%3Crect%20x%3D%22296%22%20y%3D%22280%22%20width%3D%2240%22%20height%3D%22128%22%20rx%3D%226%22/%3E%20%3C/g%3E%20%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="brand/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -71,6 +71,7 @@ svg text{font-family:inherit;font-size:13px}
 .fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
 .fg .w{grid-column:1/-1}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.est{background:var(--con2);padding:10px 12px}.est p{margin:0 0 8px;font-size:14px;max-width:none}.est button{min-height:40px}
 .note{font-size:13px;color:var(--mut);margin-top:6px}
 .warn{font-size:13px;color:var(--bad);margin-top:6px}
 .add{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:16px}
@@ -141,9 +142,9 @@ footer a{color:var(--ink)}
    <div class="seg w" id="mode"><button type="button" data-inv="0">Live in it</button><button type="button" data-inv="1">Rent it out</button></div>
    <div class="w" id="invbox" hidden><div class="fg">
     <label>Vacancy %<input type="number" id="g-vac" data-k="g.vac" step="0.5" min="0"></label>
-    <label>Property manager % of rent<input type="number" id="g-mgmt" data-k="g.mgmt" step="0.5" min="0"></label>
+    <label class="invonly">Property manager % of rent<input type="number" id="g-mgmt" data-k="g.mgmt" step="0.5" min="0"></label>
     <label class="w">Your marginal tax rate %<input type="number" id="g-mtr" data-k="g.mtr" step="0.1"></label>
-    <label class="ck w"><input type="checkbox" id="g-tenantUtil" data-k="g.tenantUtil"> Tenant pays utilities</label></div></div>
+    <label class="ck w invonly"><input type="checkbox" id="g-tenantUtil" data-k="g.tenantUtil"> Tenant pays utilities</label></div></div>
    <h3>Down payment</h3>
    <label class="w">Down payment <b id="dpl"></b><input type="range" id="g-dp" data-k="g.dp" min="0" max="100" step="1"></label>
    <div class="seg w" id="dpp"></div>
@@ -360,25 +361,50 @@ const sdev=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce
 const r1=x=>Math.round(x*10)/10;
 function hstat(area,k){const a=HIST[area][k];return{c12:cagr(a),c10:cagr(a.slice(2)),c5:cagr(a.slice(7)),sd:sdev(a),pk:(HIST.bm[area][k]/HIST.peak[area][k]-1)*100,bm:HIST.bm[area][k]}}
 const hg=(k,area='city')=>{const t=hstat(area,k);return{g:{bear:r1(t.c5),base:r1(t.c10),bull:r1(t.c12)},vol:r1(t.sd)}};
+const DIST={C01:{"n":"Downtown, Waterfront, Kensington","comp":660300,"det":1600400,"semi":1278600,"town":720300,"apt":563000},C02:{"n":"Annex, Yorkville, Casa Loma","comp":1339800,"det":2466700,"semi":1795900,"town":1572200,"apt":839200},C03:{"n":"Forest Hill South, Humewood","comp":1311200,"det":1731700,"semi":1077900,"apt":589000},C04:{"n":"Lawrence Park, Forest Hill North","comp":2015500,"det":2605100,"semi":1594900,"apt":645000},C06:{"n":"Clanton Park, Bathurst Manor","comp":929500,"det":1403700,"semi":1034200,"apt":473500},C07:{"n":"Willowdale West, Newtonbrook West","comp":1065500,"det":1851300,"semi":996800,"town":750100,"apt":608500},C08:{"n":"Church-Yonge, Cabbagetown, Moss Park","comp":556500,"det":1953700,"semi":1200500,"town":838100,"apt":507100},C09:{"n":"Rosedale, Moore Park","comp":1920300,"det":3434900,"semi":2339000,"town":1456800,"apt":771700},C10:{"n":"Mount Pleasant, Davisville","comp":932000,"det":1957700,"semi":1442400,"town":768700,"apt":603400},C11:{"n":"Leaside, Thorncliffe, Flemingdon","comp":1175900,"det":2237300,"semi":1325600,"town":547100,"apt":422800},C12:{"n":"Bridle Path, St. Andrew","comp":2397400,"det":3316300,"semi":1059000,"town":1044000,"apt":924300},C13:{"n":"Don Mills, Parkwoods, Victoria Village","comp":1028300,"det":1667500,"semi":914200,"town":707000,"apt":601200},C14:{"n":"Willowdale East, Newtonbrook East","comp":931700,"det":2261800,"semi":1205600,"town":698000,"apt":562100},C15:{"n":"Bayview Village, Don Valley Village","comp":757900,"det":1436800,"semi":903400,"town":735400,"apt":497600},E01:{"n":"Riverdale, Leslieville","comp":1036100,"det":1394600,"semi":1200000,"town":778900,"apt":562100},E02:{"n":"The Beaches, Woodbine","comp":1273200,"det":1650000,"semi":1198200,"town":875700,"apt":697700},E03:{"n":"Danforth, East York","comp":1024700,"det":1162100,"semi":1071100,"apt":462900},E04:{"n":"Dorset Park, Wexford, Clairlea","comp":706300,"det":882100,"semi":716700,"town":627600,"apt":403400},E05:{"n":"L'Amoreaux, Tam O'Shanter, Steeles","comp":736800,"det":1046800,"semi":824500,"town":643700,"apt":433300},E06:{"n":"Birchcliffe, Oakridge","comp":896900,"det":999000,"semi":839400,"town":601800,"apt":537600},E07:{"n":"Agincourt, Milliken","comp":708300,"det":1017000,"semi":804600,"town":671100,"apt":463500},E08:{"n":"Guildwood, Cliffcrest, Scarborough Village","comp":772500,"det":966300,"semi":717800,"town":562900,"apt":473300},E09:{"n":"Woburn, Bendale, Morningside","comp":682100,"det":861000,"semi":738500,"town":526700,"apt":425400},E10:{"n":"West Hill, Highland Creek, Rouge","comp":874200,"det":1000700,"semi":762400,"town":512600,"apt":386400},E11:{"n":"Malvern, Rouge","comp":648900,"det":919400,"semi":734600,"town":510200,"apt":377100},W01:{"n":"High Park, Roncesvalles, Parkdale","comp":1064500,"det":1924700,"semi":1358600,"town":649600,"apt":548000},W02:{"n":"Junction, Bloor West Village","comp":1128700,"det":1567300,"semi":1126100,"town":906200,"apt":572700},W03:{"n":"Weston-Pellam Park, Keelesdale","comp":828900,"det":893400,"semi":879400,"apt":496700},W04:{"n":"Yorkdale, Maple Leaf, Weston","comp":766700,"det":1000000,"semi":805800,"town":611600,"apt":466500},W05:{"n":"Downsview, York University Heights","comp":740000,"det":1040200,"semi":839500,"town":581500,"apt":414900},W06:{"n":"Mimico, New Toronto, Long Branch","comp":846500,"det":1144100,"semi":1215500,"town":740900,"apt":590100},W07:{"n":"Stonegate, Queensway","comp":1181100,"det":1465100,"semi":1201100,"apt":522500},W08:{"n":"Islington, Princess-Rosethorn","comp":1037600,"det":1718900,"semi":1229200,"town":658000,"apt":526200},W09:{"n":"Kingsview, Willowridge","comp":911900,"det":1206700,"semi":1128100,"town":701000,"apt":396500},W10:{"n":"Rexdale, Thistletown","comp":681300,"det":843700,"semi":861900,"town":557400,"apt":420700}};
+const TYP={apt:{beds:1,baths:1,park:0,sqft:650,e:.6,rent:2400,bed:600,rg:.06},town:{beds:3,baths:2,park:1,sqft:1300,e:.45,rent:3400,bed:400,rg:.08},semi:{beds:3,baths:2,park:1,sqft:1500,e:.35,rent:3800,bed:400,rg:.1},det:{beds:3,baths:2,park:1,sqft:1800,e:.35,rent:4400,bed:450,rg:.1}};
+const ASSESS={apt:345700/545400,town:449800/707000,semi:676100/1123000,det:864100/1457500};
+const BSMT={none:'No basement',unfinished:'Unfinished',finished:'Finished',suite:'Legal rental suite'};
+const tkey=h=>h.hk||(h.condo?(/town/i.test(h.type||'')?'town':'apt'):/semi/i.test(h.type||'')?'semi':/town/i.test(h.type||'')?'town':'det');
+function estimate(h,r){
+ const k=tkey(h),T=TYP[k],d=DIST[h.district],cityBm=HIST.bm.city[k];
+ const bm=d&&d[k]?d[k]:cityBm,fell=!!(d&&!d[k]);
+ let p=bm,why=[];
+ const sq=+h.sqft||0;if(sq>50)p*=(sq/T.sqft)**T.e;
+ const db=(+h.beds||0)-T.beds,dba=(+h.baths||0)-T.baths;p*=1+db*(sq>50?.02:k==='apt'?.12:.06)+dba*.03;
+ const pk=(+h.park||0)-T.park;p+=k==='apt'?pk*r.parkApt:pk>0?pk*r.parkHouse:pk*r.parkHouse*2;
+ if(h.locker&&h.condo)p+=+r.lockerVal;
+ const age=new Date().getFullYear()-(+h.year||2000);
+ if(k!=='apt'&&!h.condo){p*=1+({none:-.05,unfinished:0,finished:.03,suite:.07}[h.bsmt]||0);if(age<10)p*=1.06}
+ else p*=1+(age<5?.05:age<20?0:age<40?-.05:-.1);
+ const spread=k==='apt'?.06:.1;
+ const df=Math.sqrt(bm/cityBm);
+ let rent=(T.rent+db*T.bed+dba*150+((+h.park||0)>0&&k==='apt'?150:0))*(sq>50?(sq/T.sqft)**.3:1)*df;
+ rent=Math.round(rent/25)*25;
+ const maint=h.condo?(age<10?.3:age<30?.4:.5):(age<10?.8:age<30?1:age<60?1.3:1.6);
+ const sa=h.condo?(age<10?300:age<30?600:1200):0;
+ return{p:Math.round(p/1000)*1000,lo:Math.round(p*(1-spread)/1000)*1000,hi:Math.round(p*(1+spread)/1000)*1000,rent,bm,fell,k,tax:Math.round(p*ASSESS[k]*r.taxRate/100/50)*50,maint,sa,rc:(+h.year||0)<2018,suite:Math.round(1500*df/25)*25+((+h.beds||0)>3?300:0)};
+}
+const DEF={district:'',beds:2,baths:1,park:0,locker:false,bsmt:'none',year:2000,suiteRent:0};
 const TYPES={
- condo:{type:'Condo apartment',name:'Condo apartment',hk:'apt',price:545000,sqft:650,fee:560,tax:2650,ins:35,util:90,other:0,maint:0.3,sa:600,rent:2500,condo:true,newBuild:false,rc:true,otherUp:1500},
- ctown:{type:'Condo townhouse',name:'Condo townhouse',hk:'town',price:707000,sqft:1150,fee:740,tax:3450,ins:45,util:220,other:0,maint:0.5,sa:800,rent:3300,condo:true,newBuild:false,rc:true,otherUp:2000},
- ftown:{type:'Freehold townhouse',name:'Freehold townhouse',hk:'town',price:950000,sqft:1500,fee:0,tax:4600,ins:120,util:330,other:60,maint:1.0,sa:0,rent:3800,condo:false,newBuild:false,rc:true,otherUp:3000},
- semi:{type:'Semi-detached',name:'Semi-detached',hk:'semi',price:1123000,sqft:1600,fee:0,tax:5200,ins:140,util:360,other:70,maint:1.2,sa:0,rent:4000,condo:false,newBuild:false,rc:true,otherUp:4000},
- det:{type:'Detached',name:'Detached',hk:'det',price:1457500,sqft:2200,fee:0,tax:6600,ins:170,util:420,other:90,maint:1.3,sa:0,rent:4800,condo:false,newBuild:false,rc:true,otherUp:5000},
- stack:{type:'Stacked townhouse',name:'Stacked townhouse',hk:'town',price:650000,sqft:1050,fee:420,tax:3200,ins:45,util:200,other:0,maint:0.5,sa:600,rent:3000,condo:true,newBuild:false,rc:true,otherUp:2000},
- precon:{type:'Pre-construction condo',name:'Pre-construction condo',hk:'apt',price:720000,sqft:700,fee:620,tax:2900,ins:35,util:95,other:0,maint:0.2,sa:300,rent:2700,condo:true,newBuild:true,rc:false,otherUp:9000},
- duplex:{type:'Duplex',name:'Duplex',hk:'det',price:1500000,sqft:2400,fee:0,tax:7000,ins:200,util:450,other:90,maint:1.4,sa:0,rent:5600,condo:false,newBuild:false,rc:true,otherUp:5000}
+ condo:{district:'C01',beds:1,baths:1,park:0,locker:true,bsmt:'none',year:2012,suiteRent:0,type:'Condo apartment',name:'Condo apartment',hk:'apt',price:545000,sqft:650,fee:560,tax:2650,ins:35,util:90,other:0,maint:0.3,sa:600,rent:2500,condo:true,newBuild:false,rc:true,otherUp:1500},
+ ctown:{district:'',beds:3,baths:2,park:1,locker:false,bsmt:'none',year:2005,suiteRent:0,type:'Condo townhouse',name:'Condo townhouse',hk:'town',price:707000,sqft:1150,fee:740,tax:3450,ins:45,util:220,other:0,maint:0.5,sa:800,rent:3300,condo:true,newBuild:false,rc:true,otherUp:2000},
+ ftown:{district:'',beds:3,baths:3,park:1,locker:false,bsmt:'finished',year:2008,suiteRent:0,type:'Freehold townhouse',name:'Freehold townhouse',hk:'town',price:950000,sqft:1500,fee:0,tax:4600,ins:120,util:330,other:60,maint:1.0,sa:0,rent:3800,condo:false,newBuild:false,rc:true,otherUp:3000},
+ semi:{district:'',beds:3,baths:2,park:1,locker:false,bsmt:'unfinished',year:1925,suiteRent:0,type:'Semi-detached',name:'Semi-detached',hk:'semi',price:1123000,sqft:1600,fee:0,tax:5200,ins:140,util:360,other:70,maint:1.2,sa:0,rent:4000,condo:false,newBuild:false,rc:true,otherUp:4000},
+ det:{district:'',beds:3,baths:2,park:1,locker:false,bsmt:'finished',year:1955,suiteRent:0,type:'Detached',name:'Detached',hk:'det',price:1457500,sqft:2200,fee:0,tax:6600,ins:170,util:420,other:90,maint:1.3,sa:0,rent:4800,condo:false,newBuild:false,rc:true,otherUp:5000},
+ stack:{district:'',beds:2,baths:2,park:0,locker:true,bsmt:'none',year:2016,suiteRent:0,type:'Stacked townhouse',name:'Stacked townhouse',hk:'town',price:650000,sqft:1050,fee:420,tax:3200,ins:45,util:200,other:0,maint:0.5,sa:600,rent:3000,condo:true,newBuild:false,rc:true,otherUp:2000},
+ precon:{district:'',beds:1,baths:1,park:0,locker:true,bsmt:'none',year:2029,suiteRent:0,type:'Pre-construction condo',name:'Pre-construction condo',hk:'apt',price:720000,sqft:700,fee:620,tax:2900,ins:35,util:95,other:0,maint:0.2,sa:300,rent:2700,condo:true,newBuild:true,rc:false,otherUp:9000},
+ duplex:{district:'',beds:5,baths:3,park:2,locker:false,bsmt:'finished',year:1930,suiteRent:0,type:'Duplex',name:'Duplex',hk:'det',price:1500000,sqft:2400,fee:0,tax:7000,ins:200,util:450,other:90,maint:1.4,sa:0,rent:5600,condo:false,newBuild:false,rc:true,otherUp:5000}
 };
 Object.values(TYPES).forEach(t=>Object.assign(t,hg(t.hk)));
-const RULES={on:[[0,.5],[55000,1],[250000,1.5],[400000,2],[2000000,2.5]],to:[[0,.5],[55000,1],[250000,1.5],[400000,2],[2000000,2.5],[3000000,4.4],[4000000,5.45],[5000000,6.5],[10000000,7.55],[20000000,8.6]],onReb:4000,toReb:4475,cmhc:[[65,.6],[75,1.7],[80,2.4],[85,2.8],[90,3.1],[95,4]],sur:.2,pst:8,hst:13,dp1:5,dpLim:500000,dp2:10,cap:1500000,dp3:20,qFloor:5.25,qBuf:2,gds:39,tds:44,invDp:20,cgInc:50,guideCap:2.5,rentAdd:50,fhsaMax:40000,hbpMax:60000,fedFTB:5,onFTB:8,onStd:24000,phLo:1000000,phHi:1500000,relAll:13,relCap:130000,relHi:1850000};
+const RULES={on:[[0,.5],[55000,1],[250000,1.5],[400000,2],[2000000,2.5]],to:[[0,.5],[55000,1],[250000,1.5],[400000,2],[2000000,2.5],[3000000,4.4],[4000000,5.45],[5000000,6.5],[10000000,7.55],[20000000,8.6]],onReb:4000,toReb:4475,cmhc:[[65,.6],[75,1.7],[80,2.4],[85,2.8],[90,3.1],[95,4]],sur:.2,pst:8,hst:13,dp1:5,dpLim:500000,dp2:10,cap:1500000,dp3:20,qFloor:5.25,qBuf:2,gds:39,tds:44,invDp:20,cgInc:50,guideCap:2.5,rentAdd:50,fhsaMax:40000,hbpMax:60000,fedFTB:5,onFTB:8,onStd:24000,phLo:1000000,phHi:1500000,relAll:13,relCap:130000,relHi:1850000,parkApt:75000,parkHouse:15000,lockerVal:7000,taxRate:0.766,suiteTax:50};
 const G={H:10,dp:20,rate:4.29,type:'fixed',term:5,renew:4.5,amort:'25',freq:'m',prepay:0,ftb:true,toronto:true,scen:'base',inf:2.5,ra:6,taxG:3,feeG:4,rentG:3,comm:4,saleLegal:1500,inc:220000,debts:600,heat:100,legal:2500,title:350,insp:600,status:150,appr:0,move:2500,rateSd:1,inv:false,vac:3,mgmt:0,tenantUtil:true,mtr:43.4,hstRel:false,buyers:'2',fhsa:80000,hbp:60000,gift:25000,sav:120000};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const sample=()=>({g:clone(G),homes:['condo','ctown','ftown','semi','det'].map(k=>clone(TYPES[k])),rules:clone(RULES),ui:{metric:'net',per:'m',focus:3,area:'city'}});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.g||!Array.isArray(S.homes))S=sample();
-S.g={...G,...S.g};S.rules={...clone(RULES),...S.rules};S.ui={metric:'net',per:'m',focus:0,area:'city',...S.ui};S.homes.forEach(h=>{if(h.rc==null)h.rc=!h.newBuild});
+S.g={...G,...S.g};S.rules={...clone(RULES),...S.rules};S.ui={metric:'net',per:'m',focus:0,area:'city',...S.ui};S.homes.forEach(h=>{if(h.rc==null)h.rc=!h.newBuild;for(const k in DEF)if(h[k]==null)h[k]=DEF[k]});
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -438,12 +464,12 @@ function sim(h,g,r,o={}){
   const gy=o.gpath?o.gpath[y-1]:(+h.g[g.scen]||0)/100;
   const vs=v;v=v*(1+gy);
   const e=y-1,tax=h.tax*(1+g.taxG/100)**e,fee=h.fee*12*(1+g.feeG/100)**e,ins=h.ins*12*(1+inf)**e,util=(+h.util+ +h.other)*12*(1+inf)**e,maint=h.maint/100*vs,sa=h.sa*(1+inf)**e;
-  const mort=I+Pr,rent=h.rent*12*(1+(inv?rgI:+g.rentG)/100)**e;
+  const mort=I+Pr,rent=h.rent*12*(1+(inv?rgI:+g.rentG)/100)**e,sRent=(h.bsmt==='suite'?+h.suiteRent||0:0)*12*(1+rgI/100)**e;
   let out=mort+pre+tax+fee+ins+util+maint+sa,diff,x={};
   if(inv){
-   const eff=rent*(1-g.vac/100),mg=eff*g.mgmt/100,lu=g.tenantUtil?0:util,opex=tax+fee+ins+maint+sa+mg+lu,noi=eff-opex,cfp=noi-mort-pre,rtax=(noi-I)*g.mtr/100,cf=cfp-rtax;
+   const eff=(rent+sRent)*(1-g.vac/100),mg=eff*g.mgmt/100,lu=g.tenantUtil?0:util,opex=tax+fee+ins+maint+sa+mg+lu,noi=eff-opex,cfp=noi-mort-pre,rtax=(noi-I)*g.mtr/100,cf=cfp-rtax;
    out=mort+pre+opex;diff=-cf;cum+=-cf;x={eff,mg,lu,opex,noi,cfp,rtax,cf};
-  }else{diff=out-util-rent;cum+=out}
+  }else{const sEff=sRent*(1-g.vac/100),sTax=sEff*r.suiteTax/100*g.mtr/100,suite=sEff-sTax;diff=out-util-rent-suite;cum+=out-suite;x={suite,sTax,sEff}}
   R=R*(1+ra)+Math.max(diff,0)*Math.sqrt(1+ra);O=O*(1+ra)+Math.max(-diff,0)*Math.sqrt(1+ra);
   unrec+=I+tax+fee+ins+util+maint+sa;
   let pen=0;
@@ -495,6 +521,13 @@ function renderCards(){
  $('cards').innerHTML=S.homes.map((h,i)=>`<article class="card" style="--c:${col(i)}">
   <div class="hd"><input type="text" aria-label="Home name" data-k="h.${i}.name" id="h${i}-name"><button type="button" data-del="${i}" aria-label="Remove ${esc(h.name)}" title="Remove">✕</button></div>
   <div class="fg">
+   <label class="w">District<select data-k="h.${i}.district" id="h${i}-district"><option value="">City of Toronto average</option>${Object.entries(DIST).map(([k,d])=>`<option value="${k}">${k} ${esc(d.n)}</option>`).join('')}</select></label>
+   ${F(i,'beds','Bedrooms',1)}${F(i,'baths','Bathrooms',0.5)}
+   ${F(i,'park','Parking spots',1)}${F(i,'year','Year built',1)}
+   <label class="w">Basement<select data-k="h.${i}.bsmt" id="h${i}-bsmt">${Object.entries(BSMT).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label>
+   <label class="ck w"><input type="checkbox" data-k="h.${i}.locker" id="h${i}-locker"> Locker</label>
+   <label class="w" id="h${i}-sw" ${h.bsmt==='suite'?'':'hidden'}>Basement suite rent $/mo<input type="number" data-k="h.${i}.suiteRent" id="h${i}-suiteRent" step="50" min="0"></label>
+   <div class="w est"><p id="he${i}"></p><button type="button" data-est="${i}">Use estimate</button></div>
    ${F(i,'price','Price $',5000,'w')}
    ${F(i,'sqft','Size, sq ft',10)}${F(i,'fee','Condo fee $/mo',10)}
    ${F(i,'tax','Property tax $/yr',100)}${F(i,'ins','Insurance $/mo',5)}
@@ -521,6 +554,7 @@ function renderRules(){
   `<fieldset><legend>CMHC premium by loan-to-value</legend><div class="rt"><span>LTV up to %</span><span>Premium %</span>${r.cmhc.map((b,j)=>`<input type="number" step="1" data-k="r.cmhc.${j}.0" id="r-c${j}a" aria-label="LTV tier ${j+1}"><input type="number" step="0.05" data-k="r.cmhc.${j}.1" id="r-c${j}b" aria-label="Premium tier ${j+1}">`).join('')}</div>
   <div class="fg" style="margin-top:8px">${one('sur','30-year surcharge, pts',0.05)}${one('pst','Sales tax on premium %',0.5)}</div></fieldset>
   <fieldset><legend>Down payment and rebates</legend><div class="fg">${one('dp1','Min % on first part',0.5)}${one('dpLim','First part up to $',10000)}${one('dp2','Min % above that',0.5)}${one('cap','Insured price cap $',50000)}${one('dp3','Min % at or above cap',1)}${one('onReb','Ontario first-time rebate $',100)}${one('toReb','Toronto first-time rebate $',25)}${one('hst','HST on commission %',0.5)}</div></fieldset>
+  <fieldset><legend>Price estimate and suites</legend><div class="fg">${one('parkApt','Condo parking spot $',5000)}${one('parkHouse','Extra house parking $',1000)}${one('lockerVal','Locker $',500)}${one('taxRate','Property tax rate %',0.01)}${one('suiteTax','Share of suite rent taxed %',5)}${one('rentAdd','Rent counted by lender %',5)}</div></fieldset>
   <fieldset><legend>Stress test</legend><div class="fg">${one('qBuf','Buffer over rate, pts',0.25)}${one('qFloor','Floor rate %',0.05)}${one('gds','GDS limit %',1)}${one('tds','TDS limit %',1)}</div></fieldset>`;
  sync($('rulebox'));
 }
@@ -565,11 +599,13 @@ function render(){
  document.querySelectorAll('[data-per]').forEach(b=>b.classList.toggle('on',b.dataset.per===S.ui.per));
  const INV=!!g.inv;
  document.querySelectorAll('[data-inv]').forEach(b=>b.classList.toggle('on',+b.dataset.inv===+INV));
- $('invbox').hidden=!INV;$('investor').hidden=!INV;
+ const SU=S.homes.some(h=>h.bsmt==='suite');$('invbox').hidden=!INV&&!SU;document.querySelectorAll('.invonly').forEach(e=>e.hidden=!INV);$('investor').hidden=!INV;
  document.querySelector('[data-m="adv"]').textContent=INV?'Vs index fund':'Buy vs rent';
  $('mdesc').textContent=INV&&S.ui.metric==='adv'?'Rental net worth minus what the same cash would be worth in an index fund, topping it up whenever the rental needs cash.':INV&&S.ui.metric==='net'?'What you would walk away with if you sold that year, after selling costs, mortgage penalty and capital gains tax, plus positive cash flow invested.':INV&&S.ui.metric==='cum'?'Upfront cash plus all the cash the rental needed after rent came in.':METRICS[S.ui.metric][1];
  // card notes
  RES.forEach((s,i)=>{const n=$('hn'+i),w=$('hw'+i);if(!n)return;
+  const E=estimate(s.h,S.rules),dn=DIST[s.h.district],sw=$('h'+i+'-sw');if(sw)sw.hidden=s.h.bsmt!=='suite';
+  $('he'+i).textContent=`Estimate: ${mk(E.p)} (likely ${mk(E.lo)} to ${mk(E.hi)}), rent about ${money(E.rent)}/mo${s.h.bsmt==='suite'?`, suite about ${money(E.suite)}/mo`:''}. Starts from the TRREB Nov 2026 ${({apt:'condo apartment',town:'townhouse',semi:'semi-detached',det:'detached'})[E.k]} benchmark for ${dn&&!E.fell?s.h.district:'the City of Toronto'}: ${mk(E.bm)}${E.fell?` (no ${s.h.district} figure for this type)`:''}.`;
   n.textContent=`Down ${money(s.dp)} (${pct(s.dpPct)}); minimum ${money(s.minD)}.`+(s.reb?` HST rebate ${money(s.reb)}.`:'')+(s.h.fee&&s.h.sqft?` Fee $${(s.h.fee/s.h.sqft).toFixed(2)}/sq ft.`:'')+(s.insured?` CMHC ${pct(s.premRate,2)} = ${money(s.prem)}.`:'');
   w.textContent=s.warn.join(' ')});
  // finding
@@ -591,7 +627,7 @@ function render(){
   <div class="l" style="margin-top:8px"><span>${INV?'vs index fund':'vs renting'}</span><span class="${i===bi?'':sgn(s.L.adv)}">${s.L.adv>=0?'+':''}${mk(s.L.adv)}</span></div>
   <div class="l"><span>Cash to close</span><span>${mk(s.upfront)}</span></div>
   <div class="l"><span>${f.l} payment</span><span>${money(s.firstPay)}</span></div>
-  ${INV?`<div class="l"><span>Cash flow, year 1</span><span>${money(s.rows[1].cf/12)}/mo</span></div><div class="l"><span>Cap rate</span><span>${pct(s.rows[1].noi/s.P*100,2)}</span></div>`:`<div class="l"><span>All-in, year 1</span><span>${money(s.rows[1].out/12)}/mo</span></div>`}
+  ${INV?`<div class="l"><span>Cash flow, year 1</span><span>${money(s.rows[1].cf/12)}/mo</span></div><div class="l"><span>Cap rate</span><span>${pct(s.rows[1].noi/s.P*100,2)}</span></div>`:`<div class="l"><span>All-in, year 1${s.rows[1].suite?' after suite':''}</span><span>${money((s.rows[1].out-(s.rows[1].suite||0))/12)}/mo</span></div>`}
   <div class="l"><span>Return on cash</span><span>${pct(s.irr)}</span></div></div>`).join('');
  // upfront
  const UP=[['Down payment','dp','var(--ink)'],['Ontario LTT','onN','light-dark(#2457c5,#79a2ff)'],['Toronto LTT','toN','light-dark(#d23b16,#ff7350)'],['Tax on CMHC premium','pst','light-dark(#c08f00,#ffd23f)'],['Closing and moving','closing','light-dark(#8a8a84,#8a8a84)']];
@@ -611,6 +647,7 @@ function render(){
   RC.map(u=>`<tr><td>${u[0]}</td>${y1.map(x=>`<td>${money(x[u[1]]/pn)}</td>`).join('')}</tr>`).join('')+
   `<tr class="k"><td>Total</td>${y1.map(x=>`<td>${money(x.tot/pn)}</td>`).join('')}</tr>`+
   `<tr><td>Of which builds equity (principal)</td>${y1.map(x=>`<td>${money(x.Pr/pn)}</td>`).join('')}</tr>`+
+  (!INV&&RES.some(s=>s.h.bsmt==='suite')?`<tr><td>Basement suite rent after vacancy and tax</td>${y1.map(x=>`<td class="pos">${x.suite?'−'+money(x.suite/pn):'$0'}</td>`).join('')}</tr><tr class="k"><td>Net cost after suite income</td>${y1.map(x=>`<td>${money((x.tot-(x.suite||0))/pn)}</td>`).join('')}</tr>`:'')+
   `<tr><td>Rent for a similar home</td>${y1.map(x=>`<td>${money(x.rent/pn)}</td>`).join('')}</tr>`+
   `<tr><td>Actual mortgage payment (${f.l.toLowerCase()})</td>${RES.map(s=>`<td>${money(s.firstPay)}</td>`).join('')}</tr></tbody>`;
  // horizon table
@@ -628,7 +665,7 @@ function render(){
  // qualify
  const qr=Math.max(+g.rate+ +r.qBuf,+r.qFloor);
  $('qtab').innerHTML=`<thead><tr><th>Home</th><th>Qualifying payment</th><th>GDS</th><th>TDS</th><th>Result</th></tr></thead><tbody>`+RES.map((s,i)=>{
-  const mi=g.inc/12+(INV?s.h.rent*r.rentAdd/100:0),qp=s.loan>0?pmt(per(qr,12,'fixed'),12*s.A,s.loan):0,hs=qp+s.h.tax/12+ +g.heat+s.h.fee/2,gds=hs/mi*100,tds=(hs+ +g.debts)/mi*100,ok=gds<=r.gds&&tds<=r.tds;
+  const mi=g.inc/12+((INV?+s.h.rent:0)+(s.h.bsmt==='suite'?+s.h.suiteRent||0:0))*r.rentAdd/100,qp=s.loan>0?pmt(per(qr,12,'fixed'),12*s.A,s.loan):0,hs=qp+s.h.tax/12+ +g.heat+s.h.fee/2,gds=hs/mi*100,tds=(hs+ +g.debts)/mi*100,ok=gds<=r.gds&&tds<=r.tds;
   return `<tr><td><span class="dot" style="background:${col(i)}"></span>${esc(s.h.name)}</td><td>${money(qp)}/mo at ${pct(qr,2)}</td><td class="${gds<=r.gds?'':'neg'}">${pct(gds)}</td><td class="${tds<=r.tds?'':'neg'}">${pct(tds)}</td><td class="${ok?'pos':'neg'}"><b>${ok?'Qualifies':'Does not qualify'}</b></td></tr>`}).join('')+'</tbody>';
  renderFund(INV);if(INV)renderInv();renderRisk();renderSched();
 }
@@ -719,6 +756,7 @@ document.addEventListener('input',e=>{const el=e.target,k=el.dataset&&el.dataset
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.dp!=null){S.g.dp=+d.dp;sync();changed();render()}
  else if(d.m){S.ui.metric=d.m;save();render()}
+ else if(d.est!=null){const h=S.homes[+d.est],E=estimate(h,S.rules);Object.assign(h,{price:E.p,rent:E.rent,tax:E.tax,maint:E.maint,rc:E.rc},h.condo?{sa:E.sa}:{},h.bsmt==='suite'&&!(+h.suiteRent)?{suiteRent:E.suite}:{});sync($('cards'));changed();render();toast('Filled price, rent, tax, maintenance and rent control from the estimate')}
  else if(d.inv!=null){S.g.inv=d.inv==='1';changed();render()}
  else if(d.area){S.ui.area=d.area;save();renderHist()}
  else if(d.per){S.ui.per=d.per;save();render()}
@@ -726,7 +764,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.load){const L=renderScen();if(L[d.load]){S=fix(clone(L[d.load]));all();changed();toast('Loaded '+d.load)}}
  else if(d.dels){const L=renderScen();delete L[d.dels];try{localStorage.setItem(SKEY,JSON.stringify(L))}catch(x){}renderScen()}
 });
-function fix(o){o.g={...G,...o.g};o.rules={...clone(RULES),...o.rules};o.ui={metric:'net',per:'m',focus:0,area:'city',...o.ui};o.homes=o.homes||[];o.homes.forEach(h=>{if(h.rc==null)h.rc=!h.newBuild});return o}
+function fix(o){o.g={...G,...o.g};o.rules={...clone(RULES),...o.rules};o.ui={metric:'net',per:'m',focus:0,area:'city',...o.ui};o.homes=o.homes||[];o.homes.forEach(h=>{if(h.rc==null)h.rc=!h.newBuild;for(const k in DEF)if(h[k]==null)h[k]=DEF[k]});return o}
 $('addb').onclick=()=>{S.homes.push(clone(TYPES[$('addt').value]));renderCards();changed();render();$('cards').lastElementChild.scrollIntoView({block:'nearest'})};
 $('focus').onchange=e=>{S.ui.focus=+e.target.value;save();renderRisk();renderSched()};
 $('undo').onclick=()=>{clearTimeout(htimer);if(!hist.length){toast('Nothing to undo');return}S=fix(JSON.parse(hist.pop()));last=JSON.stringify(S);save();all()};
