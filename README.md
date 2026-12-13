@@ -1,5 +1,7 @@
 <p align="center"><img src="brand/logo-wordmark.png" alt="HomeYield Toronto" width="450"></p>
 
+<p align="center"><a href="https://ghorbanianhamed.github.io/HomeYield-Toronto/"><b>Open the app →</b></a></p>
+
 # HomeYield Toronto
 
 HomeYield Toronto is a single-page web app that compares buying different kinds of Toronto homes as investments over time: condo apartments, condo and freehold townhouses, stacked townhouses, semi-detached, detached, duplexes and pre-construction condos.
