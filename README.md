@@ -25,7 +25,3 @@ Open `index.html` in any browser. No build step and no server are needed. Inputs
 Sample prices are TRREB's November 2026 City of Toronto benchmarks; fees, rents and the freehold townhouse price are estimates. Growth rates come from past data and are not forecasts. This is a planning tool, not financial advice.
 
 Sources: TRREB Market Watch and MLS® HPI tables, City of Toronto MLTT and property tax pages, CMHC, Ontario 2026 budget (HST relief), Ontario rent increase guideline.
-
-## Brand
-
-The logo is a house whose roofline is a rising price chart, with growing bars inside, on yellow #ffe600 with near-black #111110. Files are in `brand/`: `logo-icon.svg` (app icon), `logo-wordmark.svg` (icon with name), and PNG exports at 512, 192 and 32 pixels plus the wordmark.
