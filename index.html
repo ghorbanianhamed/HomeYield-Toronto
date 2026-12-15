@@ -131,7 +131,7 @@ footer a{color:var(--ink)}
    <div class="seg"><button id="undo" type="button">Undo</button><button id="reset" type="button">Reset to sample</button><button id="pdf" type="button" hidden>Download PDF report</button></div>
   </div>
   <p id="find">Comparing homes…</p>
-  <nav class="scroll" aria-label="Sections"><a href="#homes">Homes</a><a href="#upfront">Upfront cash</a><a href="#funding">Funding</a><a href="#recurring">Ongoing costs</a><a href="#horizon">After the horizon</a><a href="#investor">Rental view</a><a href="#qualify">Qualifying</a><a href="#risk">Growth risk</a><a href="#history">Price history</a><a href="#schedule">Mortgage schedule</a><a href="#rules">Rules and scenarios</a></nav>
+  <nav class="scroll" aria-label="Sections"><a href="#homes">Homes</a><a href="#upfront">Upfront cash</a><a href="#funding">Funding</a><a href="#recurring">Ongoing costs</a><a href="#horizon">After the horizon</a><a href="#investor">Rental view</a><a href="#h2h">Head to head</a><a href="#qualify">Qualifying</a><a href="#risk">Growth risk</a><a href="#history">Price history</a><a href="#schedule">Mortgage schedule</a><a href="#rules">Rules and scenarios</a></nav>
  </div>
 </header>
 
@@ -247,6 +247,24 @@ footer a{color:var(--ink)}
   <p class="mut">Rent-vs-buy assumes the renter invests the same upfront cash, and whichever side spends less each year invests the difference at the investment return. Utilities are left out of that comparison because a renter pays them too. Selling costs include commission plus HST and legal fees, and a mortgage break penalty if you sell mid-term.</p>
   <div class="inl"><label>Legal fees on sale $<input type="number" id="g-saleLegal" data-k="g.saleLegal" step="100"></label></div>
   <div class="scroll"><table id="hztab"></table></div>
+ </div>
+</section>
+
+<section class="band con" id="h2h">
+ <div class="in">
+  <h2 id="hhh">Head to head: invest the difference</h2>
+  <p class="mut">Pick two homes. Whichever costs less (upfront and each year) puts the difference into an investment at the return you choose, such as a GIC rate. A home with a basement suite also invests its suite rent after vacancy and tax. Each bar is home equity after selling plus those investments.</p>
+  <div class="inl">
+   <label>Home A<select id="hhA"></select></label>
+   <label>Home B<select id="hhB"></select></label>
+   <label>Return on the difference %<input type="number" id="g-hhRate" data-k="g.hhRate" step="0.05"></label>
+   <label class="ck"><input type="checkbox" id="g-hhTax" data-k="g.hhTax"> Taxed (not in a TFSA or RRSP)</label>
+  </div>
+  <div class="seg" id="hhp"><button type="button" data-hr="4.25">GIC 4.25%</button><button type="button" data-hr="4.29">Prepay mortgage 4.29%</button><button type="button" data-hr="6">Index fund 6%</button></div>
+  <div class="leg" style="margin-top:14px"><span><i style="background:light-dark(#257de0,#338ced)"></i>Home equity after selling</span><span><i style="background:light-dark(#f47230,#e76624)"></i>Investments (the difference, plus any suite rent)</span></div>
+  <svg id="hhc" role="img" aria-label="Stacked bars of home equity and investments for two homes at 10, 20 and 30 years" style="margin-top:8px"></svg>
+  <div class="scroll" style="margin-top:16px"><table id="hht"></table></div>
+  <p class="note" id="hhn"></p>
  </div>
 </section>
 
@@ -400,7 +418,7 @@ const TYPES={
 };
 Object.values(TYPES).forEach(t=>Object.assign(t,hg(t.hk)));
 const RULES={on:[[0,.5],[55000,1],[250000,1.5],[400000,2],[2000000,2.5]],to:[[0,.5],[55000,1],[250000,1.5],[400000,2],[2000000,2.5],[3000000,4.4],[4000000,5.45],[5000000,6.5],[10000000,7.55],[20000000,8.6]],onReb:4000,toReb:4475,cmhc:[[65,.6],[75,1.7],[80,2.4],[85,2.8],[90,3.1],[95,4]],sur:.2,pst:8,hst:13,dp1:5,dpLim:500000,dp2:10,cap:1500000,dp3:20,qFloor:5.25,qBuf:2,gds:39,tds:44,invDp:20,cgInc:50,guideCap:2.5,rentAdd:50,fhsaMax:40000,hbpMax:60000,fedFTB:5,onFTB:8,onStd:24000,phLo:1000000,phHi:1500000,relAll:13,relCap:130000,relHi:1850000,parkApt:75000,parkHouse:15000,lockerVal:7000,taxRate:0.766,suiteTax:50};
-const G={H:10,dp:20,rate:4.29,type:'fixed',term:5,renew:4.5,amort:'25',freq:'m',prepay:0,ftb:true,toronto:true,scen:'base',inf:2.5,ra:6,taxG:3,feeG:4,rentG:3,comm:4,saleLegal:1500,inc:220000,debts:600,heat:100,legal:2500,title:350,insp:600,status:150,appr:0,move:2500,rateSd:1,inv:false,vac:3,mgmt:0,tenantUtil:true,mtr:43.4,hstRel:false,buyers:'2',fhsa:80000,hbp:60000,gift:25000,sav:120000};
+const G={H:10,dp:20,rate:4.29,type:'fixed',term:5,renew:4.5,amort:'25',freq:'m',prepay:0,ftb:true,toronto:true,scen:'base',inf:2.5,ra:6,taxG:3,feeG:4,rentG:3,comm:4,saleLegal:1500,inc:220000,debts:600,heat:100,legal:2500,title:350,insp:600,status:150,appr:0,move:2500,rateSd:1,hhRate:6,hhTax:false,inv:false,vac:3,mgmt:0,tenantUtil:true,mtr:43.4,hstRel:false,buyers:'2',fhsa:80000,hbp:60000,gift:25000,sav:120000};
 const clone=o=>JSON.parse(JSON.stringify(o));
 const sample=()=>({g:clone(G),homes:['condo','ctown','ftown','semi','det'].map(k=>clone(TYPES[k])),rules:clone(RULES),ui:{metric:'net',per:'m',focus:3,area:'city'}});
 let S;
@@ -669,7 +687,40 @@ function render(){
  $('qtab').innerHTML=`<thead><tr><th>Home</th><th>Qualifying payment</th><th>GDS</th><th>TDS</th><th>Result</th></tr></thead><tbody>`+RES.map((s,i)=>{
   const mi=g.inc/12+((INV?+s.h.rent:0)+(s.h.bsmt==='suite'?+s.h.suiteRent||0:0))*r.rentAdd/100,qp=s.loan>0?pmt(per(qr,12,'fixed'),12*s.A,s.loan):0,hs=qp+s.h.tax/12+ +g.heat+s.h.fee/2,gds=hs/mi*100,tds=(hs+ +g.debts)/mi*100,ok=gds<=r.gds&&tds<=r.tds;
   return `<tr><td><span class="dot" style="background:${col(i)}"></span>${esc(s.h.name)}</td><td>${money(qp)}/mo at ${pct(qr,2)}</td><td class="${gds<=r.gds?'':'neg'}">${pct(gds)}</td><td class="${tds<=r.tds?'':'neg'}">${pct(tds)}</td><td class="${ok?'pos':'neg'}"><b>${ok?'Qualifies':'Does not qualify'}</b></td></tr>`}).join('')+'</tbody>';
- renderFund(INV);if(INV)renderInv();renderRisk();renderSched();
+ renderFund(INV);if(INV)renderInv();renderH2H();renderRisk();renderSched();
+}
+function h2h(a,b){
+ const g=S.g,r=S.rules,rr=(+g.hhRate||0)/100*(g.hhTax?1-g.mtr/100:1),k=Math.sqrt(1+rr);
+ return [10,20,30].map(H=>{const gg={...g,H},A=sim(a,gg,r),B=sim(b,gg,r);
+  const cost=(s,y)=>s.inv?-s.rows[y].cf:s.rows[y].out,inc=(s,y)=>s.inv?0:(s.rows[y].suite||0);
+  let PA=Math.max(0,B.upfront-A.upfront),PB=Math.max(0,A.upfront-B.upfront);
+  for(let y=1;y<=H;y++){const d=cost(B,y)-cost(A,y);PA=PA*(1+rr)+(Math.max(d,0)+inc(A,y))*k;PB=PB*(1+rr)+(Math.max(-d,0)+inc(B,y))*k}
+  const eq=s=>s.L.v-s.L.bal-s.L.sc-s.L.pen-s.L.cgt;
+  return{H,eA:eq(A),pA:PA,eB:eq(B),pB:PB,A,B}})}
+let HH=[];
+function renderH2H(){
+ const n=S.homes.length,sa=$('hhA'),sb=$('hhB');
+ if(n<2){$('hhc').innerHTML='';$('hht').innerHTML='';$('hhh').textContent='Head to head: add a second home';return}
+ let a=S.ui.hA??0,b=S.ui.hB??1;a=Math.min(a,n-1);b=Math.min(b,n-1);if(a===b)b=a===0?1:0;S.ui.hA=a;S.ui.hB=b;
+ const opts=S.homes.map((h,i)=>`<option value="${i}">${esc(h.name)}</option>`).join('');sa.innerHTML=opts;sb.innerHTML=opts;sa.value=a;sb.value=b;
+ document.querySelectorAll('[data-hr]').forEach(x=>x.classList.toggle('on',+x.dataset.hr===+S.g.hhRate));
+ const ha=S.homes[a],hb=S.homes[b],R=HH=h2h(ha,hb),L=R[2],tA=L.eA+L.pA,tB=L.eB+L.pB,win=tA>=tB?ha:hb;
+ $('hhh').textContent=`At ${S.g.hhRate}%${S.g.hhTax?' (taxed)':''}, the ${win.name.toLowerCase()} leaves you ${mk(Math.abs(tA-tB))} richer after 30 years`;
+ const svg=$('hhc'),W=svg.clientWidth||700,Ht=360,mL=56,mT=26,mB=50,max=Math.max(1,...R.flatMap(x=>[x.eA+x.pA,x.eB+x.pB])),tk=ticks(0,max),top=tk.at(-1);
+ const Y=v=>mT+(1-v/top)*(Ht-mT-mB),gw=(W-mL)/3,bw=Math.min(70,gw/2-12),BL='light-dark(#257de0,#338ced)',OR='light-dark(#f47230,#e76624)';
+ svg.setAttribute('viewBox',`0 0 ${W} ${Ht}`);svg.setAttribute('height',Ht);
+ let o=tk.map(t=>`<line x1="${mL}" x2="${W}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)" stroke-width="${t?.6:1.2}"/><text x="${mL-8}" y="${Y(t)+4}" text-anchor="end" fill="var(--mut)">${mk(t)}</text>`).join('');
+ const bar=(x,eq,inv,nm)=>{const y0=Y(0),y1=Y(Math.max(0,eq)),y2=Y(Math.max(0,eq)+inv),fit=t=>t.length*7.2<bw-4;let q=`<rect x="${x}" y="${y1}" width="${bw}" height="${Math.max(0,y0-y1)}" fill="${BL}"><title>${esc(nm)}: home equity ${money(eq)}</title></rect>`;
+  if(inv>0)q+=`<rect x="${x}" y="${y2}" width="${bw}" height="${Math.max(0,y1-y2-2)}" fill="${OR}"><title>${esc(nm)}: investments ${money(inv)}</title></rect>`;
+  if(y0-y1>20&&fit(mk(eq)))q+=`<text x="${x+bw/2}" y="${(y0+y1)/2+5}" text-anchor="middle" fill="#fff" font-weight="600">${mk(eq)}</text>`;
+  if(y1-y2>20&&fit(mk(inv)))q+=`<text x="${x+bw/2}" y="${(y1+y2)/2+5}" text-anchor="middle" fill="#111110" font-weight="600">${mk(inv)}</text>`;
+  return q+`<text x="${x+bw/2}" y="${y2-7}" text-anchor="middle" fill="var(--ink)" font-weight="700">${mk(eq+inv)}</text>`};
+ const short=t=>t.length>12?t.slice(0,11)+'…':t;
+ R.forEach((x,i)=>{const cx=mL+gw*i+gw/2;o+=bar(cx-bw-4,x.eA,x.pA,ha.name)+bar(cx+4,x.eB,x.pB,hb.name)+`<text x="${cx-bw/2-4}" y="${Ht-mB+16}" text-anchor="middle" fill="var(--ink)">${esc(short(ha.name))}</text><text x="${cx+bw/2+4}" y="${Ht-mB+16}" text-anchor="middle" fill="var(--ink)">${esc(short(hb.name))}</text><text x="${cx}" y="${Ht-mB+36}" text-anchor="middle" fill="var(--ink)" font-weight="700">${x.H} years</text>`});
+ svg.innerHTML=o;
+ $('hht').innerHTML=`<thead><tr><th>After</th><th>${esc(ha.name)}: equity</th><th>+ investments</th><th>= total</th><th>${esc(hb.name)}: equity</th><th>+ investments</th><th>= total</th><th>Difference</th></tr></thead><tbody>`+R.map(x=>{const a1=x.eA+x.pA,b1=x.eB+x.pB;return `<tr><td>${x.H} years</td><td>${money(x.eA)}</td><td>${money(x.pA)}</td><td><b>${money(a1)}</b></td><td>${money(x.eB)}</td><td>${money(x.pB)}</td><td><b>${money(b1)}</b></td><td>${a1>=b1?esc(ha.name):esc(hb.name)} +${money(Math.abs(a1-b1))}</td></tr>`}).join('')+'</tbody>';
+ const A1=R[0].A,B1=R[0].B,dm=((A1.inv?-A1.rows[1].cf:A1.rows[1].out)-(B1.inv?-B1.rows[1].cf:B1.rows[1].out))/12;
+ $('hhn').textContent=`Cash to close: ${ha.name} ${money(A1.upfront)}, ${hb.name} ${money(B1.upfront)}. In year one the ${(dm>0?hb:ha).name.toLowerCase()} costs ${money(Math.abs(dm))} a month less. Uses each home's ${S.g.scen} growth rate and your mortgage settings.${S.g.hhTax?` Returns are taxed at your ${S.g.mtr}% rate, so ${S.g.hhRate}% earns ${(S.g.hhRate*(1-S.g.mtr/100)).toFixed(2)}% after tax.`:''}`;
 }
 function renderFund(INV){
  const g=S.g,r=S.rules,nb=+g.buyers||1,ok=g.ftb&&!INV,W=[];
@@ -759,6 +810,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.dp!=null){S.g.dp=+d.dp;sync();changed();render()}
  else if(d.m){S.ui.metric=d.m;save();render()}
  else if(d.est!=null){const h=S.homes[+d.est],E=estimate(h,S.rules);Object.assign(h,{price:E.p,rent:E.rent,tax:E.tax,maint:E.maint,rc:E.rc},h.condo?{sa:E.sa}:{},h.bsmt==='suite'&&!(+h.suiteRent)?{suiteRent:E.suite}:{});sync($('cards'));changed();render();toast('Filled price, rent, tax, maintenance and rent control from the estimate')}
+ else if(d.hr){S.g.hhRate=+d.hr;sync();changed();render()}
  else if(d.inv!=null){S.g.inv=d.inv==='1';changed();render()}
  else if(d.area){S.ui.area=d.area;save();renderHist()}
  else if(d.per){S.ui.per=d.per;save();render()}
@@ -768,6 +820,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 });
 function fix(o){o.g={...G,...o.g};o.rules={...clone(RULES),...o.rules};o.ui={metric:'net',per:'m',focus:0,area:'city',...o.ui};o.homes=o.homes||[];o.homes.forEach(h=>{if(h.rc==null)h.rc=!h.newBuild;for(const k in DEF)if(h[k]==null)h[k]=DEF[k]});return o}
 $('addb').onclick=()=>{S.homes.push(clone(TYPES[$('addt').value]));renderCards();changed();render();$('cards').lastElementChild.scrollIntoView({block:'nearest'})};
+$('hhA').onchange=e=>{S.ui.hA=+e.target.value;save();renderH2H()};$('hhB').onchange=e=>{S.ui.hB=+e.target.value;save();renderH2H()};
+const roHH=new ResizeObserver(()=>requestAnimationFrame(renderH2H));roHH.observe($('hhc'));
 $('focus').onchange=e=>{S.ui.focus=+e.target.value;save();renderRisk();renderSched()};
 $('undo').onclick=()=>{clearTimeout(htimer);if(!hist.length){toast('Nothing to undo');return}S=fix(JSON.parse(hist.pop()));last=JSON.stringify(S);save();all()};
 $('reset').onclick=()=>{hist.push(JSON.stringify(S));S=sample();last=JSON.stringify(S);save();all();toast('Sample homes restored. Undo brings yours back.')};
@@ -825,6 +879,7 @@ async function makePdf(){
  head('Ongoing cost in year one',12);table(dom('rectab'));
  head(`After ${H} years`,12);table(dom('hztab'));
  if(g.inv){head('As a rental',12);table(dom('ivtab'))}
+ if(HH.length){head($('hhh').textContent,12);table(dom('hht'));para($('hhn').textContent,9)}
  head('Qualifying under the stress test',12);table(dom('qtab'));
  const fh=S.homes[Math.min(S.ui.focus,S.homes.length-1)];
  if(fh){head(`Range of outcomes: ${fh.name}`,12);para([...$('mcs').children].filter(d=>d.querySelector('b')).map(d=>d.querySelector('span').textContent+': '+d.querySelector('b').textContent).join(' · '),10);
