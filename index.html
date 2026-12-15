@@ -71,6 +71,7 @@ svg text{font-family:inherit;font-size:13px}
 .fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
 .fg .w{grid-column:1/-1}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sx{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 14px}.sx>div{background:var(--bg);padding:12px 14px}.sx b{display:block;margin-bottom:2px}.sx .fg{align-items:end}
 .est{background:var(--con2);padding:10px 12px}.est p{margin:0 0 8px;font-size:14px;max-width:none}.est button{min-height:40px}
 .note{font-size:13px;color:var(--mut);margin-top:6px}
 .warn{font-size:13px;color:var(--bad);margin-top:6px}
@@ -260,6 +261,7 @@ footer a{color:var(--ink)}
    <label>Return on the difference %<input type="number" id="g-hhRate" data-k="g.hhRate" step="0.05"></label>
    <label class="ck"><input type="checkbox" id="g-hhTax" data-k="g.hhTax"> Taxed (not in a TFSA or RRSP)</label>
   </div>
+  <div class="sx" id="hhs"></div>
   <div class="seg" id="hhp"><button type="button" data-hr="4.25">GIC 4.25%</button><button type="button" data-hr="4.29">Prepay mortgage 4.29%</button><button type="button" data-hr="6">Index fund 6%</button></div>
   <div class="leg" style="margin-top:14px"><span><i style="background:light-dark(#257de0,#338ced)"></i>Home equity after selling</span><span><i style="background:light-dark(#f47230,#e76624)"></i>Investments (the difference, plus any suite rent)</span></div>
   <svg id="hhc" role="img" aria-label="Stacked bars of home equity and investments for two homes at 10, 20 and 30 years" style="margin-top:8px"></svg>
@@ -704,7 +706,12 @@ function renderH2H(){
  let a=S.ui.hA??0,b=S.ui.hB??1;a=Math.min(a,n-1);b=Math.min(b,n-1);if(a===b)b=a===0?1:0;S.ui.hA=a;S.ui.hB=b;
  const opts=S.homes.map((h,i)=>`<option value="${i}">${esc(h.name)}</option>`).join('');sa.innerHTML=opts;sb.innerHTML=opts;sa.value=a;sb.value=b;
  document.querySelectorAll('[data-hr]').forEach(x=>x.classList.toggle('on',+x.dataset.hr===+S.g.hhRate));
- const ha=S.homes[a],hb=S.homes[b],R=HH=h2h(ha,hb),L=R[2],tA=L.eA+L.pA,tB=L.eB+L.pB,win=tA>=tB?ha:hb;
+ const ha=S.homes[a],hb=S.homes[b],R=HH=h2h(ha,hb),L=R[2],R0A=R[0].A,R0B=R[0].B,tA=L.eA+L.pA,tB=L.eB+L.pB,win=tA>=tB?ha:hb;
+ const key=a+'-'+b+'-'+S.homes.length;
+ if($('hhs').dataset.key!==key){$('hhs').dataset.key=key;
+  $('hhs').innerHTML=[a,b].map((i,j)=>{const h=S.homes[i];return `<div><b>${j?'Home B':'Home A'}: ${esc(h.name)}</b>`+(h.condo?'<p class="sm mut" style="margin:0">Condo: no basement to rent.</p>':`<div class="fg"><label class="ck"><input type="checkbox" data-sx="${i}" id="sx${i}"> Rent out the basement</label><label>Basement rent $/mo<input type="number" data-k="h.${i}.suiteRent" id="sxr${i}" step="50" min="0"></label></div><p class="sm mut" id="sxn${i}" style="margin:6px 0 0"></p>`)+'</div>'}).join('')}
+ [a,b].forEach(i=>{const h=S.homes[i],c=$('sx'+i),rI=$('sxr'+i),nt=$('sxn'+i);if(!c)return;c.checked=h.bsmt==='suite';if(document.activeElement!==rI)rI.value=h.suiteRent||0;rI.disabled=!c.checked;
+  const y1=(i===a?R0A:R0B);nt.textContent=c.checked?`After ${S.g.vac}% vacancy and tax on ${S.rules.suiteTax}% of it at your ${S.g.mtr}% rate: about ${money((y1.rows[1].suite||0)/12)}/mo, invested at your chosen rate.`:'Not rented: basement counted as part of your home.'});
  $('hhh').textContent=`At ${S.g.hhRate}%${S.g.hhTax?' (taxed)':''}, the ${win.name.toLowerCase()} leaves you ${mk(Math.abs(tA-tB))} richer after 30 years`;
  const svg=$('hhc'),W=svg.clientWidth||700,Ht=360,mL=56,mT=26,mB=50,max=Math.max(1,...R.flatMap(x=>[x.eA+x.pA,x.eB+x.pB])),tk=ticks(0,max),top=tk.at(-1);
  const Y=v=>mT+(1-v/top)*(Ht-mT-mB),gw=(W-mL)/3,bw=Math.min(70,gw/2-12),BL='light-dark(#257de0,#338ced)',OR='light-dark(#f47230,#e76624)';
@@ -804,8 +811,11 @@ let raf;const rer=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(rende
 document.addEventListener('input',e=>{const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;
  let v=el.type==='checkbox'?el.checked:el.type==='number'||el.type==='range'?parseFloat(el.value):el.value;
  if(typeof v==='number'&&!isFinite(v))return;
- setPath(k,v);if(/^h\.\d+\.name$/.test(k)){$('focus').options[+k.split('.')[1]].textContent=v}
+ setPath(k,v);document.querySelectorAll(`[data-k="${k}"]`).forEach(o=>{if(o!==el){if(o.type==='checkbox')o.checked=!!v;else o.value=v}});if(/^h\.\d+\.name$/.test(k)){$('focus').options[+k.split('.')[1]].textContent=v}
  changed();rer()});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.sx==null)return;const h=S.homes[+t.dataset.sx];
+ if(t.checked){if(h.bsmt!=='suite')h.bsmtPrev=h.bsmt;h.bsmt='suite';if(!(+h.suiteRent))h.suiteRent=estimate(h,S.rules).suite}else h.bsmt=h.bsmtPrev&&h.bsmtPrev!=='suite'?h.bsmtPrev:'finished';
+ sync($('cards'));changed();render()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.dp!=null){S.g.dp=+d.dp;sync();changed();render()}
  else if(d.m){S.ui.metric=d.m;save();render()}
